@@ -8,9 +8,7 @@
 
 <!-- Animated typing tagline -->
 
-<a href="#">
 <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=3000&pause=800&color=8B5CF6&center=true&vCenter=true&width=720&lines=Security+deposits%2C+held+by+code+%E2%80%94+not+by+people.;Locked+on-chain.+Released+by+consensus.;Built+on+Stellar.+Powered+by+Soroban.;Five-second+finality.+Sub-cent+fees." alt="Typing animation"/>
-</a>
 
 <br/><br/>
 
@@ -21,10 +19,10 @@
 
 <!-- ── Badge wall ─────────────────────────────────────────────── -->
 
-[![Stars](https://img.shields.io/github/stars/your-org/suredeposit?style=for-the-badge&logo=github&color=8B5CF6&labelColor=0D1117)](https://github.com/your-org/suredeposit/stargazers)
-[![Forks](https://img.shields.io/github/forks/your-org/suredeposit?style=for-the-badge&logo=github&color=6366F1&labelColor=0D1117)](https://github.com/your-org/suredeposit/network/members)
-[![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge&labelColor=0D1117)](LICENSE)
-[![Build](https://img.shields.io/badge/Build-Passing-22C55E?style=for-the-badge&logo=githubactions&logoColor=white&labelColor=0D1117)](#testing)
+[![Stars](https://img.shields.io/github/stars/Khushal-93/SureD?style=for-the-badge&logo=github&color=8B5CF6&labelColor=0D1117)](https://github.com/Khushal-93/SureD/stargazers)
+[![Forks](https://img.shields.io/github/forks/Khushal-93/SureD?style=for-the-badge&logo=github&color=6366F1&labelColor=0D1117)](https://github.com/Khushal-93/SureD/network/members)
+[![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge&labelColor=0D1117)](#license)
+[![Tests](https://img.shields.io/badge/Tests-Configured-2563EB?style=for-the-badge&logo=githubactions&logoColor=white&labelColor=0D1117)](#testing)
 
 [![Rust](https://img.shields.io/badge/Rust-Soroban_SDK_26-DEA584?style=for-the-badge&logo=rust&logoColor=white&labelColor=0D1117)](https://www.rust-lang.org/)
 [![Stellar](https://img.shields.io/badge/Stellar-Testnet-7C3AED?style=for-the-badge&logo=stellar&logoColor=white&labelColor=0D1117)](https://stellar.org)
@@ -40,11 +38,11 @@
 
 <!-- Product demo GIF -->
 
-<img src="docs/assets/demo.gif" alt="SureDeposit product demo — replace with a screen-recorded walkthrough GIF" width="90%"/>
+> **Product demo:** A walkthrough recording is not included in this repository yet.
 
 <br/><br/>
 
-**[Live Demo](#)** &nbsp;·&nbsp; **[Documentation](#table-of-contents)** &nbsp;·&nbsp; **[Report Bug](https://github.com/your-org/suredeposit/issues)** &nbsp;·&nbsp; **[Request Feature](https://github.com/your-org/suredeposit/issues)**
+**[Run Locally](#installation)** &nbsp;·&nbsp; **[Documentation](#table-of-contents)** &nbsp;·&nbsp; **[Report Bug](https://github.com/Khushal-93/SureD/issues)** &nbsp;·&nbsp; **[Request Feature](https://github.com/Khushal-93/SureD/issues)**
 
 </div>
 
@@ -471,8 +469,8 @@ SureD/
 ### 1 — Clone & Install
 
 ```bash
-git clone https://github.com/your-org/suredeposit.git
-cd suredeposit
+git clone https://github.com/Khushal-93/SureD.git
+cd SureD
 
 # Frontend dependencies
 cd frontend && npm install && cd ..
@@ -880,7 +878,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software...
 ```
 
-See [LICENSE](LICENSE) for the full text.
+The MIT License terms are reproduced in this section.
 
 **Free to use. Free to fork. Free to build a fairer rental market.**
 
@@ -927,8 +925,8 @@ See [LICENSE](LICENSE) for the full text.
 
 <!-- Star history — animates as the repo grows -->
 
-<a href="https://star-history.com/#your-org/suredeposit&Date">
-<img src="https://api.star-history.com/svg?repos=your-org/suredeposit&type=Date&theme=dark" alt="Star History Chart" width="600"/>
+<a href="https://star-history.com/#Khushal-93/SureD&Date">
+<img src="https://api.star-history.com/svg?repos=Khushal-93/SureD&type=Date&theme=dark" alt="Star History Chart" width="600"/>
 </a>
 
 </div>
@@ -971,10 +969,7 @@ Standing on the shoulders of giants:
 
 <br/>
 
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-0D1117?style=for-the-badge&logo=github)](https://github.com/your-org/suredeposit)
-[![Website](https://img.shields.io/badge/Website-Coming_Soon-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white)](#)
-[![Twitter](https://img.shields.io/badge/Twitter-Follow-1DA1F2?style=for-the-badge&logo=x&logoColor=white)](#)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](#)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-0D1117?style=for-the-badge&logo=github)](https://github.com/Khushal-93/SureD)
 
 <br/>
 
