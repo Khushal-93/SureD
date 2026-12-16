@@ -72,7 +72,7 @@ const ConnectorPath: React.FC<{ drawn: boolean; animate: boolean }> = ({ drawn, 
       }}
     />
     {animate && (
-      <circle r="4" fill="#E0D7FF" style={{ filter: 'drop-shadow(0 0 6px rgba(124,92,255,0.9))' }}>
+      <circle r="4" fill="#FFF0EA" style={{ filter: 'drop-shadow(0 0 6px rgba(232,115,74,0.22))' }}>
         <animateMotion
           dur="7s"
           repeatCount="indefinite"
@@ -135,8 +135,8 @@ const HowItWorks: React.FC = () => {
                 width: 6,
                 height: 6,
                 borderRadius: '50%',
-                background: '#A78BFA',
-                boxShadow: '0 0 8px rgba(124,92,255,0.8)',
+                background: '#F0956B',
+                boxShadow: '0 0 8px rgba(232,115,74,0.22)',
               }}
             />
             <span
@@ -258,7 +258,7 @@ const HowItWorks: React.FC = () => {
               fontFamily: "'Inter', sans-serif",
               fontWeight: 500,
               fontSize: '0.9rem',
-              color: '#A78BFA',
+              color: '#F0956B',
               textDecoration: 'none',
             }}
           >
