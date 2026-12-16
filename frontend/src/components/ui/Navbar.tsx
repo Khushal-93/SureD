@@ -70,7 +70,7 @@ const Navbar: React.FC<NavbarProps> = ({ onSignIn }) => {
         >
           <LogoMark
             size={32}
-            style={{ filter: 'drop-shadow(0 0 12px rgba(168,85,247,0.5))', flexShrink: 0 }}
+            style={{ filter: 'drop-shadow(0 0 12px rgba(232,115,74,0.18))', flexShrink: 0 }}
           />
           <span
             style={{
@@ -119,7 +119,7 @@ const Navbar: React.FC<NavbarProps> = ({ onSignIn }) => {
               >
                 {link.label}
               </a>
-              {/* Violet glow dot under the hovered link */}
+              {/* Orange glow dot under the hovered link */}
               <span
                 aria-hidden="true"
                 style={{
@@ -129,8 +129,8 @@ const Navbar: React.FC<NavbarProps> = ({ onSignIn }) => {
                   width: 4,
                   height: 4,
                   borderRadius: '50%',
-                  background: '#A78BFA',
-                  boxShadow: '0 0 8px 2px rgba(124,92,255,0.8)',
+                  background: '#F0956B',
+                  boxShadow: '0 0 8px 2px rgba(232,115,74,0.22)',
                   transform: 'translateX(-50%)',
                   opacity: hovered === link.label ? 1 : 0,
                   transition: 'opacity 0.25s ease',
