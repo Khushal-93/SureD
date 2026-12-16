@@ -2,137 +2,35 @@ const mongoose = require("mongoose");
 
 const UserSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: true,
-    },
-
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-
-    password: {
-      type: String,
-      required: false,
-      default: "",
-    },
-
-    role: {
-      type: String,
-      enum: ["student", "landlord", "admin"],
-      required: true,
-    },
-
-    provider: {
-      type: String,
-      enum: ["email", "google"],
-      default: "email",
-    },
-
-    walletAddress: {
-      type: String,
-      default: "",
-    },
-
-    username: {
-      type: String,
-      default: "",
-    },
-
-    bio: {
-      type: String,
-      default: "",
-    },
-
-    phone: {
-      type: String,
-      default: "",
-    },
-
-    location: {
-      type: String,
-      default: "",
-    },
-
-    profilePicture: {
-      type: String,
-      default: "",
-    },
-
-    isWalletConnected: {
-      type: Boolean,
-      default: false,
-    },
-
-    walletType: {
-      type: String,
-      default: "",
-    },
-
-    network: {
-      type: String,
-      default: "Testnet",
-    },
-
-    emailVerified: {
-      type: Boolean,
-      default: true,
-    },
-
-    walletVerified: {
-      type: Boolean,
-      default: false,
-    },
-
-    kycStatus: {
-      type: String,
-      default: "Pending",
-    },
-
-    twoFactorEnabled: {
-      type: Boolean,
-      default: false,
-    },
-
-    lastLogin: {
-      type: Date,
-      default: Date.now,
-    },
-
-    theme: {
-      type: String,
-      default: "system",
-    },
-
-    notifications: {
-      type: Boolean,
-      default: true,
-    },
-
-    language: {
-      type: String,
-      default: "English",
-    },
-
-    privacyPreferences: {
-      type: String,
-      default: "Standard",
-    },
-
-    resetPasswordOtp: {
-      type: String,
-      default: "",
-    },
-
-    resetPasswordExpires: {
-      type: Date,
-    },
+    name: { type: String, required: true, trim: true, maxlength: 100 },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
+    password: { type: String, required: false, default: "", select: false },
+    role: { type: String, enum: ["student", "landlord", "admin"], required: true },
+    provider: { type: String, enum: ["email", "google"], default: "email" },
+    walletAddress: { type: String, default: "" },
+    username: { type: String, default: "", maxlength: 40 },
+    bio: { type: String, default: "", maxlength: 500 },
+    phone: { type: String, default: "", maxlength: 30 },
+    location: { type: String, default: "", maxlength: 120 },
+    profilePicture: { type: String, default: "", maxlength: 2048 },
+    isWalletConnected: { type: Boolean, default: false },
+    walletType: { type: String, default: "", maxlength: 40 },
+    network: { type: String, default: "Testnet", maxlength: 40 },
+    emailVerified: { type: Boolean, default: false },
+    walletVerified: { type: Boolean, default: false },
+    kycStatus: { type: String, default: "Pending" },
+    twoFactorEnabled: { type: Boolean, default: false },
+    lastLogin: { type: Date, default: Date.now },
+    theme: { type: String, default: "system", enum: ["system", "light", "dark"] },
+    notifications: { type: Boolean, default: true },
+    language: { type: String, default: "English", maxlength: 30 },
+    privacyPreferences: { type: String, default: "Standard", maxlength: 40 },
+    // Kept hidden from ordinary queries and API serialization. Password recovery
+    // remains disabled until a trusted email-delivery provider is configured.
+    resetPasswordOtp: { type: String, default: "", select: false },
+    resetPasswordExpires: { type: Date, select: false },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true, strict: "throw" }
 );
 
-module.exports = mongoose.model("User",UserSchema);
+module.exports = mongoose.model("User", UserSchema);
