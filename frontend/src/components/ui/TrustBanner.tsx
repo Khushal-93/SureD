@@ -91,7 +91,7 @@ const TrustBanner: React.FC = () => {
           left: 0,
           right: 0,
           height: 1,
-          background: 'linear-gradient(90deg, transparent 0%, rgba(232,115,74,0.12) 50%, transparent 100%)',
+          background: 'linear-gradient(90deg, transparent 0%, rgba(124,92,255,0.4) 50%, transparent 100%)',
         }}
       />
 
