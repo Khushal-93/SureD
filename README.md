@@ -17,6 +17,10 @@
 *A decentralized escrow platform that locks rental security deposits inside Soroban smart contracts —*
 *tenants never lose money, landlords never take risks, and no intermediary ever touches the funds.*
 
+> [!WARNING]
+> **Current repository status (16 December 2026):** the security-hardening baseline is merged into `main`, but the application is not production-ready. Email/password registration and password recovery return HTTP 503 until secure email flows exist. Wallet addresses are not cryptographically verified. Escrow mutation API routes return HTTP 503 (`CHAIN_VERIFICATION_REQUIRED`), and frontend live escrow signing is disabled. Read [SECURITY.md](SECURITY.md) before deployment or live escrow testing.
+
+
 <br/>
 
 <!-- ── Badge wall ─────────────────────────────────────────────── -->
@@ -59,7 +63,7 @@
 
 | | | |
 |---|---|---|
-| [The Story](#the-story) | [Architecture](#architecture) | [Security](#security) |
+| [The Story](#the-story) | [Architecture](#architecture) | [Security](#security-model) |
 | [Features](#features) | [Smart Contract](#smart-contract) | [Roadmap](#roadmap) |
 | [Tech Stack](#tech-stack) | [Installation](#installation) | [Testing](#testing) |
 | [Project Structure](#project-structure) | [Screenshots](#screenshots) | [Performance](#performance) |
