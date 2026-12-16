@@ -1,33 +1,41 @@
 const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
-  try {
-    // Get token from header
-    const authHeader = req.header("Authorization");
+  const authHeader = req.get("Authorization") || "";
+  const match = authHeader.match(/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
 
-    if (!authHeader) {
+  if (!match) {
+    return res.status(401).json({
+      success: false,
+      message: "A valid Bearer token is required.",
+    });
+  }
+
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    return res.status(503).json({
+      success: false,
+      message: "Authentication is temporarily unavailable.",
+    });
+  }
+
+  try {
+    const decoded = jwt.verify(match[1], process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+      clockTolerance: 5,
+    });
+
+    if (!decoded || typeof decoded.id !== "string" || !["student", "landlord", "admin"].includes(decoded.role)) {
       return res.status(401).json({
         success: false,
-        message: "Access denied. No token provided.",
+        message: "Invalid authentication token.",
       });
     }
 
-    // Remove "Bearer " from token
-    const token = authHeader.startsWith("Bearer ")
-      ? authHeader.slice(7)
-      : authHeader;
-
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is not configured.");
-    }
-
-    // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    // Attach user info to request
-    req.user = decoded;
-
-    next();
+    req.user = {
+      id: decoded.id,
+      role: decoded.role,
+    };
+    return next();
   } catch (error) {
     if (error.name === "TokenExpiredError") {
       return res.status(401).json({
@@ -35,15 +43,13 @@ const authMiddleware = (req, res, next) => {
         message: "Token expired. Please log in again.",
       });
     }
-
-    if (error.name === "JsonWebTokenError") {
+    if (error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
       return res.status(401).json({
         success: false,
         message: "Invalid authentication token.",
       });
     }
-
-    next(error);
+    return next(error);
   }
 };
 
