@@ -331,7 +331,7 @@ The contributors below are identified from the commit history of the original [K
 
 <div align="center">
 
-[![Star History Chart](https://api.star-history.com/svg?repos=omjoshi-2307/SureD&type=Date)](https://star-history.com/#omjoshi-2307/SureD&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Khushal-93/SureD&type=Date)](https://star-history.com/#Khushal-93/SureD&Date)
 
 </div>
 
