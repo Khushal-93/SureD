@@ -3,7 +3,7 @@ import DocsLayout from '../DocsLayout';
 
 const Troubleshooting: React.FC = () => {
   const relatedLinks = [
-    { title: "API Reference", href: "/docs/api-reference", description: "Review current endpoints and their availability." },
+    { title: "API Reference", href: "/docs/api", description: "Review current endpoints and their availability." },
     { title: "Contact & Support", href: "/docs/support", description: "Reach out if you can't resolve your issue." }
   ];
 
