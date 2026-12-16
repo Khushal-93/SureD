@@ -218,3 +218,19 @@ fn test_release_before_funding_fails() {
 
     assert!(result.is_err());
 }
+
+#[test]
+fn test_each_confirmation_emits_an_event() {
+    let (env, client, _) = setup();
+    let student = Address::generate(&env);
+    let landlord = Address::generate(&env);
+
+    client.initialize(&student, &landlord, &1000);
+    let events_before_confirmations = env.events().all().len();
+
+    client.confirm(&1, &student);
+    assert_eq!(env.events().all().len(), events_before_confirmations + 1);
+
+    client.confirm(&1, &landlord);
+    assert_eq!(env.events().all().len(), events_before_confirmations + 2);
+}

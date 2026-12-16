@@ -18,6 +18,15 @@ pub struct EscrowFunded {
 
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub struct EscrowConfirmed {
+    pub escrow_id: u64,
+    pub confirmer: Address,
+    pub student_confirmed: bool,
+    pub landlord_confirmed: bool,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct EscrowReleased {
     pub escrow_id: u64,
     pub landlord: Address,
@@ -84,6 +93,21 @@ pub fn escrow_refunded(
         escrow_id,
         student: student.clone(),
         amount,
+    }
+    .publish(env);
+}
+pub fn escrow_confirmed(
+    env: &soroban_sdk::Env,
+    escrow_id: u64,
+    confirmer: &Address,
+    student_confirmed: bool,
+    landlord_confirmed: bool,
+) {
+    EscrowConfirmed {
+        escrow_id,
+        confirmer: confirmer.clone(),
+        student_confirmed,
+        landlord_confirmed,
     }
     .publish(env);
 }

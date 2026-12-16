@@ -77,3 +77,10 @@ The tests use Soroban test utilities and a test Stellar Asset Contract. They cov
 - SureD V2 multi-tenant contribution, replacement, exit, and settlement behavior is not implemented by this V1 contract.
 
 Do not bypass the API/frontend restrictions or use real funds until the server-side verification flow and full integration tests are complete. See the repository [SECURITY.md](../../SECURITY.md).
+
+
+## Storage TTL policy
+
+Escrow records and the next-escrow counter use persistent storage. The configured token address uses instance storage. Reads and writes extend the corresponding TTL when fewer than 30 days remain, targeting a one-year TTL. This reduces the chance that frequently accessed records approach expiry.
+
+Soroban TTL is not permanent: an escrow that is not accessed or maintained for the full maximum TTL can still expire. Long-lived deployments must operate a reliable keeper or participant-access process that touches active escrows before expiry, monitor archival/restore requirements, and test the policy against the target network's protocol limits. TTL extension does not replace a production archival and recovery plan.
