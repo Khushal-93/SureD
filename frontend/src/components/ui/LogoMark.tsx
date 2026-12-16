@@ -49,7 +49,7 @@ const LogoMark: React.FC<LogoMarkProps> = ({ size = 32, ghost = false, className
       fill="none"
       className={className}
       style={{
-        filter: 'drop-shadow(0 0 8px rgba(168, 85, 247, 0.75))',
+        filter: 'drop-shadow(0 0 8px rgba(232, 115, 74, 0.28))',
         ...style
       }}
       aria-hidden="true"
