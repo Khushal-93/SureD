@@ -232,11 +232,10 @@ fn test_each_confirmation_emits_an_event() {
     token_admin.mint(&student, &10_000);
     client.deposit(&1, &student);
 
-    let events_before_confirmations = env.events().all().events().len();
-
+    // Events::all() returns events from the most recent contract invocation.
     client.confirm(&1, &student);
-    assert_eq!(env.events().all().events().len(), events_before_confirmations + 1);
+    assert_eq!(env.events().all().events().len(), 1);
 
     client.confirm(&1, &landlord);
-    assert_eq!(env.events().all().events().len(), events_before_confirmations + 2);
+    assert_eq!(env.events().all().events().len(), 1);
 }
