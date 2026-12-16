@@ -47,6 +47,11 @@ const RPC_URL: string =
 const NETWORK_PASSPHRASE: string =
   import.meta.env.VITE_NETWORK_PASSPHRASE ?? Networks.TESTNET;
 
+// Explicit opt-in only after server-side Soroban verification is deployed.
+// This remains false by default so the browser cannot create orphaned on-chain
+// escrows while the API correctly rejects unverified state mutations.
+const LIVE_ESCROW_MUTATIONS_ENABLED = false;
+
 /* ── Types ───────────────────────────────────────────────────────── */
 export interface CreateEscrowParams {
   /** Landlord's Stellar public key (G…) */
@@ -98,6 +103,11 @@ function xlmToStroops(xlm: number): bigint {
 export async function createEscrow(
   params: CreateEscrowParams
 ): Promise<CreateEscrowResult> {
+  if (!LIVE_ESCROW_MUTATIONS_ENABLED) {
+    throw new Error("Live escrow operations are temporarily disabled until the backend independently verifies Soroban transactions.");
+  }
+
+
   const { landlordAddress, amountXlm } = params;
 
   /* 1 ── Get student address from Freighter ───────────────────────── */
@@ -261,6 +271,9 @@ return {
 export async function releaseEscrow(
   escrowId: number
 ): Promise<ReleaseEscrowResult> {
+  throw new Error("Live escrow operations are temporarily disabled until the backend independently verifies Soroban transactions.");
+
+
   const addressResult = await getAddress();
 
 if (!addressResult.address) {
@@ -364,6 +377,9 @@ export interface ConfirmEscrowResult {
 export async function depositEscrow(
   escrowId: number
 ): Promise<DepositEscrowResult> {
+  throw new Error("Live escrow operations are temporarily disabled until the backend independently verifies Soroban transactions.");
+
+
   const addressResult = await getAddress();
 
   if (!addressResult.address) {
@@ -466,6 +482,9 @@ export async function depositEscrow(
 export async function confirmEscrow(
   escrowId: number
 ): Promise<ConfirmEscrowResult> {
+  throw new Error("Live escrow operations are temporarily disabled until the backend independently verifies Soroban transactions.");
+
+
   const addressResult = await getAddress();
 
   if (!addressResult.address) {
@@ -572,6 +591,9 @@ export interface RefundEscrowResult {
 export async function refundEscrow(
   escrowId: number
 ): Promise<RefundEscrowResult> {
+  throw new Error("Live escrow operations are temporarily disabled until the backend independently verifies Soroban transactions.");
+
+
   const addressResult = await getAddress();
 
   if (!addressResult.address) {

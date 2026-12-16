@@ -13,7 +13,11 @@
 <br/><br/>
 
 *A decentralized escrow platform that locks rental security deposits inside Soroban smart contracts —*
-*tenants never lose money, landlords never take risks, and no intermediary ever touches the funds.*
+*designed to make rental security-deposit custody, confirmation, and settlement more transparent.*
+
+> [!WARNING]
+> **Current repository status (16 December 2026):** the security-hardening baseline is merged into `main`, but the application is not production-ready. Email/password registration and password recovery return HTTP 503 until secure email flows exist. Wallet addresses are not cryptographically verified. Escrow mutation API routes return HTTP 503 (`CHAIN_VERIFICATION_REQUIRED`), and frontend live escrow signing is disabled. Read [SECURITY.md](SECURITY.md) before deployment or live escrow testing.
+
 
 <br/>
 
@@ -22,14 +26,14 @@
 [![Stars](https://img.shields.io/github/stars/Khushal-93/SureD?style=for-the-badge&logo=github&color=8B5CF6&labelColor=0D1117)](https://github.com/Khushal-93/SureD/stargazers)
 [![Forks](https://img.shields.io/github/forks/Khushal-93/SureD?style=for-the-badge&logo=github&color=6366F1&labelColor=0D1117)](https://github.com/Khushal-93/SureD/network/members)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge&labelColor=0D1117)](#license)
-[![Tests](https://img.shields.io/badge/Tests-Configured-2563EB?style=for-the-badge&logo=githubactions&logoColor=white&labelColor=0D1117)](#testing)
+[![Backend CI](https://github.com/Khushal-93/SureD/actions/workflows/backend-security.yml/badge.svg)](https://github.com/Khushal-93/SureD/actions/workflows/backend-security.yml) [![Frontend CI](https://github.com/Khushal-93/SureD/actions/workflows/frontend-quality.yml/badge.svg)](https://github.com/Khushal-93/SureD/actions/workflows/frontend-quality.yml)
 
 [![Rust](https://img.shields.io/badge/Rust-Soroban_SDK_26-DEA584?style=for-the-badge&logo=rust&logoColor=white&labelColor=0D1117)](https://www.rust-lang.org/)
 [![Stellar](https://img.shields.io/badge/Stellar-Testnet-7C3AED?style=for-the-badge&logo=stellar&logoColor=white&labelColor=0D1117)](https://stellar.org)
 [![Soroban](https://img.shields.io/badge/Soroban-Smart_Contracts-F59E0B?style=for-the-badge&logoColor=white&labelColor=0D1117)](https://soroban.stellar.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=0D1117)](https://www.typescriptlang.org/)
 
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black&labelColor=0D1117)](https://react.dev)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black&labelColor=0D1117)](https://react.dev)
 [![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=0D1117)](https://nodejs.org)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=for-the-badge&logo=mongodb&logoColor=white&labelColor=0D1117)](https://www.mongodb.com)
 [![Open Source](https://img.shields.io/badge/Open-Source-EC4899?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=0D1117)](#contributing)
@@ -57,7 +61,7 @@
 
 | | | |
 |---|---|---|
-| [The Story](#the-story) | [Architecture](#architecture) | [Security](#security) |
+| [The Story](#the-story) | [Architecture](#architecture) | [Security](#security-model) |
 | [Features](#features) | [Smart Contract](#smart-contract) | [Roadmap](#roadmap) |
 | [Tech Stack](#tech-stack) | [Installation](#installation) | [Testing](#testing) |
 | [Project Structure](#project-structure) | [Screenshots](#screenshots) | [Performance](#performance) |
@@ -126,16 +130,15 @@ The deposit never touches the landlord's pocket. It lives inside a **Soroban sma
 
 | | | |
 |:---:|:---:|:---:|
-| **Secure Escrow**<br/><sub>Funds held by the contract itself — no human custody, ever</sub> | **Soroban Smart Contracts**<br/><sub>Rust-powered, tested state machine on Stellar</sub> | **Fully Decentralized**<br/><sub>Fund custody lives on-chain, verifiable by anyone</sub> |
-| **Multi-Party Confirmation**<br/><sub>Both tenant and landlord must confirm move-in</sub> | **Instant Release**<br/><sub>Deposit settled in ~5 seconds once approved</sub> | **Immutable Records**<br/><sub>Every action is a permanent Stellar transaction</sub> |
-| **Fraud Prevention**<br/><sub>No party can move funds unilaterally</sub> | **Freighter Wallet Integration**<br/><sub>One-click connect, sign, and verify</sub> | **Fast Transactions**<br/><sub>Stellar finality in seconds, not minutes</sub> |
-| **Near-Zero Fees**<br/><sub>Fractions of a cent per operation</sub> | **Transparent Workflow**<br/><sub>Live status tracking from Created to Released</sub> | **Scalable Architecture**<br/><sub>Off-chain index (MongoDB) + on-chain truth</sub> |
-| **Dispute Resolution** <sub>(roadmap)</sub><br/><sub>Structured refund and arbitration flows</sub> | **Rental Lifecycle Management**<br/><sub>Dashboards for every stage of the tenancy</sub> | **Transaction History**<br/><sub>Full audit trail for both roles</sub> |
+| **Soroban V1 Contract**<br/><sub>Rust contract source with escrow state transitions</sub> | **Two-Party Confirmation**<br/><sub>Student and landlord confirmation logic in the contract</sub> | **Token Transfer Logic**<br/><sub>Contract functions for deposit, release, and refund</sub> |
+| **Google Sign-In**<br/><sub>Server-side ID-token verification</sub> | **Role-Aware Accounts**<br/><sub>Student and landlord application roles</sub> | **Security-Hardened API**<br/><sub>JWT validation, request limits, CORS allowlist, and headers</sub> |
+| **Participant-Scoped Reads**<br/><sub>Escrow and history access checks in the API</sub> | **Frontend Dashboards**<br/><sub>Student and landlord application views</sub> | **CI Quality Gates**<br/><sub>Backend tests plus frontend lint/build workflows</sub> |
+| **Shared Rental V2** <sub>(proposed)</sub><br/><sub>Multiple co-tenants and individual contributions</sub> | **Replacement-First Exit** <sub>(proposed)</sub><br/><sub>Flexible tenant exit and settlement planning</sub> | **Dispute Resolution** <sub>(planned)</sub><br/><sub>Evidence, arbitration, and timeout design</sub> |
 
 </div>
 
 > [!TIP]
-> **The golden rule of SureDeposit:** the platform *never* holds user funds. The backend is only an index — the **smart contract is the single source of financial truth**.
+> **Intended custody model:** when the escrow workflow is safely enabled, the Soroban contract is intended to hold and move the configured asset according to its state machine. At present, application escrow writes and frontend live signing are deliberately disabled pending server-side transaction verification.
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
@@ -232,6 +235,37 @@ flowchart LR
     style D fill:#713f12,stroke:#F59E0B,color:#fff
     style E fill:#7f1d1d,stroke:#EF4444,color:#fff
 ```
+
+<img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
+
+## Workflow
+
+The complete journey — from a nervous student to a verified, on-chain deposit release:
+
+```mermaid
+flowchart TD
+    S1["Student registers &<br/>connects Freighter wallet"] --> S2["Creates escrow:<br/>landlord address + deposit amount"]
+    S2 --> S3["initialize() on-chain<br/><sub>Escrow #N — CREATED</sub>"]
+    S3 --> S4["Student signs deposit()<br/><sub>XLM locked in contract — FUNDED</sub>"]
+    S4 --> S5["Landlord sees escrow<br/>in Incoming Escrows"]
+    S5 --> S6{"Move-in day:<br/>both confirm?"}
+    S6 -->|"Student confirms"| S7["confirm() — flag 1/2"]
+    S6 -->|"Landlord confirms"| S7
+    S7 --> S8["PENDING_CONFIRMATION<br/><sub>Both flags true</sub>"]
+    S8 --> S9["Landlord signs release()<br/><sub>Contract pays landlord — RELEASED</sub>"]
+    S6 -->|"Deal falls through"| S10["Landlord signs refund()<br/><sub>Contract repays student — CANCELLED</sub>"]
+    S9 --> S11["Anyone verifies the tx<br/>on Stellar Explorer"]
+    S10 --> S11
+
+    style S3 fill:#14532d,stroke:#22C55E,color:#fff
+    style S4 fill:#1e3a8a,stroke:#3B82F6,color:#fff
+    style S8 fill:#4c1d95,stroke:#8B5CF6,color:#fff
+    style S9 fill:#713f12,stroke:#F59E0B,color:#fff
+    style S10 fill:#7f1d1d,stroke:#EF4444,color:#fff
+```
+
+> [!TIP]
+> When this workflow is enabled and a transaction has been independently verified, its hash can be checked on [stellar.expert](https://stellar.expert/explorer/testnet). **This workflow is currently disabled in the application** while server-side Soroban verification and chain/database reconciliation are unfinished.
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
@@ -340,11 +374,15 @@ Events make every escrow independently indexable by explorers and off-chain serv
 ### Security Model
 
 > [!IMPORTANT]
-> **Every mutating function enforces two independent gates:**
-> 1. **Identity** — `caller.require_auth()` cryptographically proves the transaction was signed by the claimed address.
-> 2. **Role** — explicit checks that the caller is the student (deposit) or the landlord (release/refund) recorded on this exact escrow.
+> The Soroban contract uses `require_auth()`, participant checks, and state-transition validation for on-chain calls. The application API adds a separate security boundary:
 >
-> Combined with strict state-transition validation, no sequence of calls — by anyone — can move funds outside the designed lifecycle.
+> - JWT authentication uses HS256, issuer/audience claims, a 15-minute expiry, and a fresh database role/account lookup.
+> - Public registration is restricted to student/landlord roles; email/password registration is currently unavailable until email verification exists. Verified Google sign-in is supported.
+> - A wallet address saved by a user is **unverified** until a server-verified signature challenge is implemented. The client cannot set the verification flag.
+> - Escrow write routes fail closed with `503 CHAIN_VERIFICATION_REQUIRED` until the backend independently verifies Soroban transactions and resulting contract state.
+> - Frontend live escrow signing is disabled to avoid successful chain transactions that the blocked API cannot safely reconcile.
+>
+> These controls strengthen the security baseline; they are not a completed security audit or production certification. See [SECURITY.md](SECURITY.md).
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
@@ -362,10 +400,10 @@ Events make every escrow independently indexable by explorers and off-chain serv
 
 | Layer | Technology | Why |
 |---|---|---|
-| **Frontend** | React 18 · TypeScript · Vite · Tailwind CSS 4 · React Router 7 · Lucide Icons | Fast DX, type safety, utility-first premium UI |
+| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS 4 · React Router 7 · Lucide Icons | Fast DX, type safety, utility-first premium UI |
 | **Backend** | Node.js · Express · JWT · Google OAuth | Lightweight status mirror + role-based auth |
 | **Blockchain** | Stellar (Testnet) · Soroban · Rust · soroban-sdk 26 | 5-second finality, sub-cent fees, memory-safe contracts |
-| **Wallet** | Freighter (browser extension) · `@stellar/stellar-sdk` v15 | Non-custodial signing, XDR build / simulate / submit |
+| **Wallet** | Freighter API 6.x · `@stellar/stellar-sdk` v15 (frontend); Stellar SDK 16.x (backend) | Non-custodial signing, XDR build / simulate / submit |
 | **Database** | MongoDB · Mongoose | Off-chain index for dashboards and history |
 | **Testing** | `cargo test` · Soroban testutils · test snapshots | Deterministic contract-level verification |
 | **Deployment** | Stellar CLI · Vite build · Express server | One-command contract deploys |
@@ -458,104 +496,96 @@ SureD/
 
 ### Prerequisites
 
-| Tool | Version | Install |
-|---|---|---|
-| Rust | stable | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
-| Stellar CLI | latest | `cargo install --locked stellar-cli` |
-| Node.js | ≥ 18 | [nodejs.org](https://nodejs.org) |
-| MongoDB | ≥ 6 | Local or [Atlas](https://www.mongodb.com/atlas) |
-| Freighter | latest | [freighter.app](https://www.freighter.app/) browser extension |
+| Tool | Version / requirement |
+|---|---|
+| Node.js | 22 (matches the repository CI workflows) |
+| npm | Version bundled with Node.js; use the committed lockfiles |
+| MongoDB | Local instance or MongoDB Atlas connection |
+| Rust + Cargo | Required only to build and test the Soroban contract |
+| Stellar CLI | Required only for deliberate testnet contract operations |
+| Freighter | Optional wallet extension; live escrow signing is currently disabled in the frontend |
 
-### 1 — Clone & Install
+### 1 — Clone and install
 
 ```bash
 git clone https://github.com/Khushal-93/SureD.git
 cd SureD
 
-# Frontend dependencies
-cd frontend && npm install && cd ..
-
-# Backend dependencies
-cd backend && npm install && cd ..
+cd backend
+npm ci
+cd ../frontend
+npm ci
+cd ..
 ```
 
-### 2 — Build & Deploy the Smart Contract
+### 2 — Configure local environment
+
+Copy the example files and fill in local values:
 
 ```bash
-cd contracts/suredeposit
+# Windows PowerShell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
 
-# Add the WASM target & build
-rustup target add wasm32v1-none
-stellar contract build
+# macOS / Linux
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
 
-# Run the test suite first — always
+At minimum, configure the backend values:
+
+- `MONGO_URI`: reachable MongoDB connection string.
+- `JWT_SECRET`: a new random secret with at least 32 characters.
+- `CORS_ALLOWED_ORIGINS`: in production, the exact frontend origin(s), comma-separated. Local development origins are added automatically when `NODE_ENV` is not `production`.
+- `GOOGLE_CLIENT_ID`: required to use Google sign-in.
+- `TRUST_PROXY_HOPS`: leave unset locally; in production set only the exact trusted proxy hop count when behind a known reverse proxy.
+
+Frontend values are public at build time. Set `VITE_API_URL` to the backend API base URL (the local example uses `http://127.0.0.1:5000/api`). Configure `VITE_GOOGLE_CLIENT_ID`, `VITE_CONTRACT_ID`, `VITE_SOROBAN_RPC`, and `VITE_NETWORK_PASSPHRASE` only for the corresponding integrations. **Never put secrets in `VITE_*` variables.**
+
+Do not copy production credentials into local files, commit `.env` files, or reuse credentials that were previously exposed in repository history.
+
+### 3 — Run the application locally
+
+Start the backend in one terminal:
+
+```bash
+cd backend
+npm run dev
+```
+
+Start the frontend in a second terminal:
+
+```bash
+cd frontend
+npm run dev
+```
+
+The backend waits for MongoDB before listening. Its health endpoint is `http://localhost:5000/health`; the Vite development server normally uses `http://localhost:5173`.
+
+### 4 — Run checks
+
+```bash
+# Backend security tests
+cd backend
+npm test
+
+# Frontend lint and production build
+cd ../frontend
+npm run lint
+npm run build
+
+# Soroban contract unit tests (requires Rust toolchain)
+cd ../contracts/suredeposit
 cargo test
-
-# Create + fund a testnet identity (one time)
-stellar keys generate deployer --network testnet --fund
-
-# Get the native XLM token contract address on testnet
-stellar contract id asset --asset native --network testnet
-
-# Deploy — pass the token address to the constructor
-stellar contract deploy \
-  --wasm target/wasm32v1-none/release/suredeposit.wasm \
-  --source deployer \
-  --network testnet \
-  -- \
-  --token <NATIVE_XLM_SAC_ADDRESS>
 ```
 
-> Copy the printed contract ID (`C...`) — you will need it in the next step.
+GitHub Actions also runs the backend security checks and frontend quality checks for the configured pull-request and main-branch paths.
 
-### 3 — Environment Variables
+### Important feature limitations
 
-<details open>
-<summary><b><code>frontend/.env</code></b></summary>
+A successful local build does not mean the complete escrow workflow is enabled. Email/password registration and password recovery are intentionally unavailable; wallet ownership verification is not implemented; escrow write API routes fail closed; and frontend live escrow signing is disabled. Do not bypass these restrictions or use real funds. The backend Soroban verification and end-to-end reconciliation work must be implemented and tested before escrow writes can be restored.
 
-```env
-VITE_CONTRACT_ID=C...                                        # From step 2
-VITE_SOROBAN_RPC=https://soroban-testnet.stellar.org
-VITE_NETWORK_PASSPHRASE="Test SDF Network ; September 2015"
-VITE_GOOGLE_CLIENT_ID=<your-google-oauth-client-id>
-```
-
-</details>
-
-<details>
-<summary><b><code>backend/.env</code></b></summary>
-
-```env
-PORT=5000
-MONGO_URI=mongodb://localhost:27017/suredeposit
-JWT_SECRET=<generate-a-long-random-string>
-GOOGLE_CLIENT_ID=<same-as-frontend>
-```
-
-</details>
-
-> [!WARNING]
-> Never commit `.env` files. Both are already covered by `.gitignore` — keep it that way.
-
-### 4 — Run Locally
-
-```bash
-# Terminal 1 — Backend API
-cd backend && npm run dev        # → http://localhost:5000
-
-# Terminal 2 — Frontend
-cd frontend && npm run dev       # → http://localhost:5173
-```
-
-### 5 — Fund Test Wallets
-
-Create **two** Freighter accounts (student + landlord) and fund each on testnet:
-
-```
-https://friendbot.stellar.org/?addr=G...YOUR_PUBLIC_KEY
-```
-
-**You're live.** Register as a student, connect Freighter, and create your first escrow.
+For security requirements and deployment blockers, see [SECURITY.md](SECURITY.md). For the product's proposed V2 direction, see [Upcoming/README.md](Upcoming/README.md).
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
@@ -597,37 +627,6 @@ https://friendbot.stellar.org/?addr=G...YOUR_PUBLIC_KEY
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
-## Workflow
-
-The complete journey — from a nervous student to a verified, on-chain deposit release:
-
-```mermaid
-flowchart TD
-    S1["Student registers &<br/>connects Freighter wallet"] --> S2["Creates escrow:<br/>landlord address + deposit amount"]
-    S2 --> S3["initialize() on-chain<br/><sub>Escrow #N — CREATED</sub>"]
-    S3 --> S4["Student signs deposit()<br/><sub>XLM locked in contract — FUNDED</sub>"]
-    S4 --> S5["Landlord sees escrow<br/>in Incoming Escrows"]
-    S5 --> S6{"Move-in day:<br/>both confirm?"}
-    S6 -->|"Student confirms"| S7["confirm() — flag 1/2"]
-    S6 -->|"Landlord confirms"| S7
-    S7 --> S8["PENDING_CONFIRMATION<br/><sub>Both flags true</sub>"]
-    S8 --> S9["Landlord signs release()<br/><sub>Contract pays landlord — RELEASED</sub>"]
-    S6 -->|"Deal falls through"| S10["Landlord signs refund()<br/><sub>Contract repays student — CANCELLED</sub>"]
-    S9 --> S11["Anyone verifies the tx<br/>on Stellar Explorer"]
-    S10 --> S11
-
-    style S3 fill:#14532d,stroke:#22C55E,color:#fff
-    style S4 fill:#1e3a8a,stroke:#3B82F6,color:#fff
-    style S8 fill:#4c1d95,stroke:#8B5CF6,color:#fff
-    style S9 fill:#713f12,stroke:#F59E0B,color:#fff
-    style S10 fill:#7f1d1d,stroke:#EF4444,color:#fff
-```
-
-> [!TIP]
-> Every step above produces a **transaction hash** shown in the UI. Paste it into [stellar.expert](https://stellar.expert/explorer/testnet) — the entire financial history of your escrow is publicly auditable, forever.
-
-<img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
-
 ## Security
 
 <table>
@@ -666,84 +665,69 @@ flowchart TD
 
 ## Roadmap
 
-```mermaid
-timeline
-    title SureDeposit Journey
-    section Foundation — done
-        Contract v1 : initialize · deposit · confirm · release : Unit tests + snapshots
-        Testnet : First deployment : Freighter integration
-    section Product — done
-        Dashboards : Student + Landlord flows : Google Sign-In : Transaction history
-        Real custody : Token transfers (XLM) : refund() path
-    section Now
-        Hardening : E2E testnet verification : Deployment polish
-    section Next
-        Dispute resolution : Arbitration & timeouts
-        Mainnet : Audit → Launch
-```
+The repository contains a working codebase and contract implementation, but the application security hardening has intentionally disabled operations that cannot yet be verified end to end.
 
-### Completed
+### Implemented in the repository
 
-- [x] Soroban smart contract — full escrow state machine
-- [x] Unit tests with mock auths and test snapshots
-- [x] Stellar Testnet deployment
-- [x] Freighter wallet integration (connect · sign · submit)
-- [x] Escrow creation, deposit and dual-confirmation flow
-- [x] On-chain release flow (end-to-end)
-- [x] Student dashboard — create, track and manage deposits
-- [x] Landlord dashboard — incoming escrows, confirm and release
-- [x] JWT auth + Google Sign-In with role selection
-- [x] Transaction history for both roles
-- [x] Production CORS and deployment preparation
+- [x] Soroban V1 contract entry points for initialize, get, deposit, confirm, release, and refund.
+- [x] Contract-level authorization and escrow state checks.
+- [x] Soroban unit tests covering creation, multiple escrows, deposit, confirmation, release, refund, and invalid operations.
+- [x] React 19 / TypeScript frontend and Node.js / Express backend.
+- [x] Google ID-token verification and short-lived JWT authentication.
+- [x] Participant-scoped escrow and transaction-history read authorization.
+- [x] Backend security hardening, request limits, CORS allowlisting, security headers, and generic error handling.
+- [x] Backend security-test CI and frontend lint/build CI.
 
-### In Progress
+### Intentionally disabled pending implementation
 
-- [ ] Real XLM custody — token `transfer` inside `deposit` / `release`
-- [ ] `refund()` — on-chain path returning funds to the student
-- [ ] Chain ↔ DB consistency for cancellations
+- [ ] Email/password registration — requires email verification delivery, hashed one-time tokens, expiry, resend throttling, and confirmation tests.
+- [ ] Password recovery — requires secure delivery and one-time reset tokens.
+- [ ] Wallet-dependent access — requires nonce-based wallet signature verification and replay protection.
+- [ ] Escrow create/fund/confirm/release/cancel/refund API writes — require independent backend Soroban transaction and resulting-state verification.
+- [ ] Frontend live escrow signing — remains disabled until the API and chain can be reconciled safely.
 
-### Planned
+### Remaining engineering and release work
 
-- [ ] Real-time notifications (escrow events → email / push)
-- [ ] Dispute resolution — arbitration with evidence and timeouts
-- [ ] Auto-release deadlines (landlord inactivity protection)
-- [ ] Property manager multi-unit dashboards
-- [ ] Mobile app (React Native)
-- [ ] USDC support for stable-value deposits
-- [ ] Independent security audit
-- [ ] **Stellar Mainnet launch**
+- [ ] Complete API integration and end-to-end tests for authentication, wallet verification, participant isolation, and escrow transitions.
+- [ ] Add dedicated smart-contract security testing and independent review.
+- [ ] Rotate credentials that were previously present in tracked environment files.
+- [ ] Coordinate Git history cleanup to remove historical secret values.
+- [ ] Configure production environment variables and deployment trust boundaries.
+- [ ] Complete a security review before considering any mainnet release.
+- [ ] Design and implement the proposed multi-tenant V2 model only after its approval, accounting, contract, and exit rules are specified.
+
+V2 shared escrow, per-tenant contributions, replacement-first tenant exits, and flexible settlement are product direction documented in [Upcoming/README.md](Upcoming/README.md), not claims about currently shipped functionality.
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
 ## Testing
 
-### Contract Unit Tests
-
-The contract ships with deterministic Rust tests using Soroban's `testutils` — mock authorization, generated addresses, and a real test token:
+Run the checks from the relevant project directory:
 
 ```bash
-cd contracts/suredeposit
+# Backend security tests
+cd backend
+npm ci
+npm test
+
+# Frontend lint and production build
+cd ../frontend
+npm ci
+npm run lint
+npm run build
+
+# Soroban contract unit tests
+cd ../contracts/suredeposit
 cargo test
 ```
 
-```
-running 2 tests
-test test::test_initialize_and_get_escrow ... ok
-test test::test_multiple_escrows ... ok
+The contract tests use Soroban test utilities and a test Stellar Asset Contract. They exercise contract-level behavior; they are not a substitute for live-network integration tests or an independent contract audit.
 
-test result: ok. 2 passed; 0 failed
-```
+GitHub Actions currently provides:
+- **Backend Security Checks:** dependency installation, JavaScript syntax checks, and backend tests.
+- **Frontend Quality Checks:** dependency installation, ESLint, and a production Vite build.
 
-| Layer | Method | What It Proves |
-|---|---|---|
-| **Unit** | `cargo test` + `mock_all_auths` | State machine correctness, error paths, ID uniqueness |
-| **Snapshots** | `test_snapshots/` JSON | Storage layout is stable across changes |
-| **Deployment** | `stellar contract invoke` on testnet | Real network behavior — auth, fees, footprints |
-| **Manual E2E** | Two Freighter wallets | Full lifecycle: create → fund → confirm ×2 → release / refund |
-| **Explorer** | [stellar.expert](https://stellar.expert/explorer/testnet) | Independent, third-party verification of every balance change |
-
-> [!TIP]
-> **The ultimate test** is one no mock can fake: watch the student's XLM balance drop on deposit and the landlord's rise on release — on a public block explorer neither party controls.
+The CI workflows do not currently run the Rust contract suite or full API-to-blockchain end-to-end tests. Those remain release-readiness work. A passing CI run is not a security certification.
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
@@ -888,42 +872,64 @@ The MIT License terms are reproduced in this section.
 
 ## Authors
 
+The contributors below are identified from the commit history of the original `Khushal-93/SureD:main` branch. Roles summarize the work visible in their commits.
+
 <div align="center">
 
 <table>
 <tr>
-<td align="center" width="200">
-<img src="https://github.com/your-username.png" width="100" style="border-radius: 50%" alt="Khushal"/>
-<br/>
-<b>Khushal</b>
-<br/>
-<sub>Creator & Lead Developer</sub>
-<br/>
-<sub>Smart Contracts · Full-Stack · Product</sub>
-<br/><br/>
-<a href="https://github.com/your-username">
-<img src="https://img.shields.io/badge/GitHub-0D1117?style=flat-square&logo=github" alt="GitHub"/>
+<td align="center" width="250">
+<a href="https://github.com/Khushal-93">
+<img src="https://github.com/Khushal-93.png" width="100" alt="Khushal Choudhary"/>
 </a>
+<br/>
+<b><a href="https://github.com/Khushal-93">Khushal Choudhary</a></b>
+<br/>
+<sub>Project Creator & Lead Developer</sub>
+<br/>
+<sub>Core Product · Soroban Smart Contracts · Full-Stack Development · Deployment</sub>
 </td>
-<td align="center" width="200">
-<img src="https://via.placeholder.com/100/1a1333/7C3AED?text=%2B" width="100" style="border-radius: 50%" alt="You?"/>
-<br/>
-<b>Your Name Here</b>
-<br/>
-<sub>Future Contributor</sub>
-<br/>
-<sub>This spot is waiting for you</sub>
-<br/><br/>
-<a href="#contributing">
-<img src="https://img.shields.io/badge/Join_Us-22C55E?style=flat-square&logo=git&logoColor=white" alt="Contribute"/>
+<td align="center" width="250">
+<a href="https://github.com/omjoshi-2307">
+<img src="https://github.com/omjoshi-2307.png" width="100" alt="Om Joshi"/>
 </a>
+<br/>
+<b><a href="https://github.com/omjoshi-2307">Om Joshi</a></b>
+<br/>
+<sub>Full-Stack Contributor</sub>
+<br/>
+<sub>Frontend UI · Legal Pages · Documentation · Escrow, Auth & History Stabilization</sub>
+</td>
+</tr>
+<tr>
+<td align="center" width="250">
+<a href="https://github.com/Tushar15769">
+<img src="https://github.com/Tushar15769.png" width="100" alt="Tushar15769"/>
+</a>
+<br/>
+<b><a href="https://github.com/Tushar15769">Tushar15769</a></b>
+<br/>
+<sub>Backend & Integration Contributor</sub>
+<br/>
+<sub>Backend Foundation · Authentication · Wallet Integration · Escrow Workflow · Transaction History</sub>
+</td>
+<td align="center" width="250">
+<a href="https://github.com/pushkarshinde007">
+<img src="https://github.com/pushkarshinde007.png" width="100" alt="pushkarshinde007"/>
+</a>
+<br/>
+<b><a href="https://github.com/pushkarshinde007">pushkarshinde007</a></b>
+<br/>
+<sub>Developer Experience Contributor</sub>
+<br/>
+<sub>Project Scripts · Unified Development Workflow · Favicon</sub>
 </td>
 </tr>
 </table>
 
 <br/>
 
-<!-- Star history — animates as the repo grows -->
+<!-- Star history for this repository -->
 
 <a href="https://star-history.com/#Khushal-93/SureD&Date">
 <img src="https://api.star-history.com/svg?repos=Khushal-93/SureD&type=Date&theme=dark" alt="Star History Chart" width="600"/>
@@ -931,30 +937,73 @@ The MIT License terms are reproduced in this section.
 
 </div>
 
-<img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
-
 ## Acknowledgements
 
 <div align="center">
 
-Standing on the shoulders of giants:
+*Standing on the shoulders of giants.*
 
-**[Stellar Development Foundation](https://stellar.org)** — for a blockchain that makes financial fairness affordable
+<table>
+<tr>
+<td align="center" width="50%">
 
-**[Soroban](https://soroban.stellar.org)** — for bringing Rust-grade safety to smart contracts
+**[Stellar Development Foundation](https://stellar.org)**
 
-**[The Rust Community](https://www.rust-lang.org/community)** — for a language where financial bugs go to die
+for a blockchain that makes financial fairness affordable
 
-**[React](https://react.dev)** · **[Vite](https://vitejs.dev)** · **[Tailwind CSS](https://tailwindcss.com)** — for making beautiful UIs fast to build
+</td>
+<td align="center" width="50%">
 
-**[Freighter](https://www.freighter.app/)** — for frictionless, non-custodial signing
+**[Soroban](https://soroban.stellar.org)**
 
-**Hackathon organizers & mentors** — for the deadline that turned an idea into a product
+for bringing Rust-grade safety to smart contracts
 
-**The Open Source Community** — for every library, answer, and example that made this possible
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+
+**[Freighter](https://www.freighter.app/)**
+
+for frictionless, non-custodial signing
+
+</td>
+<td align="center" width="50%">
+
+**[The Rust Community](https://www.rust-lang.org/community)**
+
+for a language where financial bugs go to die
+
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+
+**[React](https://react.dev)** · **[Vite](https://vitejs.dev)** · **[Tailwind CSS](https://tailwindcss.com)**
+
+for making beautiful UIs fast to build
+
+</td>
+<td align="center" width="50%">
+
+**The Open Source Community**
+
+for every library, answer, and example that made this possible
+
+</td>
+</tr>
+<tr>
+<td colspan="2" align="center">
+
+**Hackathon organizers & mentors**
+
+for the deadline that turned an idea into a product
+
+</td>
+</tr>
+</table>
 
 </div>
-
 <!-- ══════════════════════════════════════════════════════════════════ -->
 <!--                              FOOTER                                 -->
 <!-- ══════════════════════════════════════════════════════════════════ -->

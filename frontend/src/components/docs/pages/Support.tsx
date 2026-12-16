@@ -3,33 +3,37 @@ import DocsLayout from '../DocsLayout';
 
 const Support: React.FC = () => {
   const relatedLinks = [
-    { title: "Troubleshooting", href: "/docs/troubleshooting", description: "See if your issue has a known fix." },
-    { title: "FAQs", href: "/faq", description: "Read frequently asked questions." }
+    { title: "Troubleshooting", href: "/docs/troubleshooting", description: "Check known setup issues and intentional restrictions." },
+    { title: "API Reference", href: "/docs/api", description: "Review endpoint behavior and status codes." }
   ];
 
+  const headingStyle: React.CSSProperties = {
+    fontFamily: "'Space Grotesk', sans-serif",
+    fontSize: '1.5rem',
+    fontWeight: 600,
+    color: '#fff',
+    marginBottom: 12,
+  };
+
   return (
-    <DocsLayout 
-      title="Contact & Support" 
-      description="Need help? Reach out to our technical support team or join our community."
+    <DocsLayout
+      title="Contact & Support"
+      description="Report repository bugs and request technical improvements through the project's public issue tracker."
       relatedLinks={relatedLinks}
     >
       <section>
-        <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.75rem', fontWeight: 600, color: '#fff', marginBottom: 16 }}>Get in Touch</h2>
-        <p>If you have any questions, encounter bugs, or need assistance with an ongoing escrow, our support team is here to help.</p>
-        
-        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', padding: 24, borderRadius: 16, marginTop: 24 }}>
-          <h3 style={{ fontSize: '1.25rem', color: '#fff', marginBottom: 8 }}>Email Support</h3>
-          <p style={{ marginBottom: 16 }}>Average response time: 24 hours.</p>
-          <a href="mailto:support@depositsafe.com" style={{ color: '#A78BFA', textDecoration: 'underline', fontWeight: 500 }}>support@depositsafe.com</a>
-        </div>
+        <h2 style={headingStyle}>GitHub issue tracker</h2>
+        <p>No dedicated support email or guaranteed response-time commitment is currently published. For reproducible bugs, documentation corrections, and feature requests, open an issue in the official repository.</p>
+        <p style={{ marginTop: 16 }}><a href="https://github.com/omjoshi-2307/SureD/issues" style={{ color: '#A78BFA', textDecoration: 'underline', fontWeight: 500 }}>Open a SureD GitHub issue</a></p>
       </section>
 
       <section>
-        <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.75rem', fontWeight: 600, color: '#fff', marginBottom: 16 }}>Community</h2>
-        <p>Join our developer community to discuss Stellar integration, suggest features, or contribute to the DepositSafe open-source repository.</p>
+        <h2 style={headingStyle}>Before reporting an issue</h2>
         <ul style={{ paddingLeft: 24, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <li><a href="https://github.com/Khushal-93/SureD" style={{ color: '#A78BFA', textDecoration: 'underline' }}>GitHub Repository</a></li>
-          <li><a href="#" style={{ color: '#A78BFA', textDecoration: 'underline' }}>Discord Server (Coming Soon)</a></li>
+          <li>Include the affected page, expected behavior, and actual behavior.</li>
+          <li>Include relevant browser or server error messages, with tokens, private keys, addresses tied to personal identity, and other secrets removed.</li>
+          <li>State whether the issue occurs locally or in a deployed environment.</li>
+          <li>Do not publish credentials, private keys, recovery codes, or production transaction secrets in an issue.</li>
         </ul>
       </section>
     </DocsLayout>

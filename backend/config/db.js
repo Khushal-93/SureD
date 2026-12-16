@@ -1,15 +1,20 @@
 const mongoose = require("mongoose");
-require("dotenv").config();
 
 const connectDB = async () => {
-  try {
-    const uri = process.env.MONGO_URI || "mongodb://localhost:27017/depositsafe";
-    await mongoose.connect(uri);
+  const uri = process.env.MONGO_URI;
+  if (!uri) {
+    throw new Error("MONGO_URI must be configured.");
+  }
 
-    console.log("✅ MongoDB Connected");
+  try {
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
+    });
+    console.log("MongoDB connected.");
   } catch (error) {
-    console.error("MongoDB Connection Error:", error.message);
-    process.exit(1);
+    console.error("MongoDB connection failed:", error.name);
+    throw error;
   }
 };
 

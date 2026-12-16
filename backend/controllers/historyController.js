@@ -1,220 +1,169 @@
 const TransactionHistory = require("../models/TransactionHistory");
 const Escrow = require("../models/Escrow");
+const User = require("../models/User");
+const { getVerifiedWalletAddress } = require("../utils/verification");
 
-// ─── Helper: create one history record (deduplicates by txHash) ──────────────
-exports.createHistoryRecord = async ({
-  escrowId,
-  mongoEscrowId,
-  txHash,
-  action,
-  actorWallet,
-  role,
-  propertyName,
-  amount,
-  currency,
-  network,
-  contractId,
-  statusBefore,
-  statusAfter,
-}) => {
-  try {
-    // Deduplicate by txHash — same hash = same on-chain event
-    const existing = await TransactionHistory.findOne({ txHash });
-    if (existing) return existing;
+const ACTIONS = new Set([
+  "ESCROW_CREATED", "DEPOSIT", "STUDENT_CONFIRM", "LANDLORD_CONFIRM",
+  "RELEASE", "REFUND", "DISPUTE_RAISED", "DISPUTE_RESOLVED", "CANCELLED",
+]);
 
-    const record = new TransactionHistory({
-      escrowId: escrowId !== undefined ? Number(escrowId) : undefined,
-      mongoEscrowId: mongoEscrowId ? String(mongoEscrowId) : undefined,
-      txHash,
-      action,
-      actorWallet,
-      role: role || undefined,
-      propertyName: propertyName || "",
-      amount: amount !== undefined ? Number(amount) : undefined,
-      currency: currency || "XLM",
-      network: network || "Stellar Testnet",
-      contractId: contractId || undefined,
-      statusBefore: statusBefore || undefined,
-      statusAfter: statusAfter || undefined,
-    });
+async function getVerifiedWallet(req) {
+  const user = await User.findById(req.user.id).select(
+    "walletAddress walletVerified walletVerifiedAt walletVerificationMethod walletVerifiedAddress"
+  );
+  return getVerifiedWalletAddress(user);
+}
 
-    await record.save();
-    return record;
-  } catch (error) {
-    // Log but never crash the caller — history is secondary to the main flow
-    console.error("Create History Record Error:", error.message);
+function parsePagination(query) {
+  const page = Number.parseInt(query.page, 10) || 1;
+  const limit = Number.parseInt(query.limit, 10) || 20;
+  if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
     return null;
   }
-};
+  if (query.sort && !["newest", "oldest"].includes(query.sort)) return null;
+  if (query.type && query.type !== "All" && !ACTIONS.has(query.type)) return null;
+  return {
+    page,
+    limit,
+    skip: (page - 1) * limit,
+    sortDir: query.sort === "oldest" ? 1 : -1,
+    type: query.type && query.type !== "All" ? query.type : null,
+  };
+}
 
-// ─── GET /escrow/:escrowId ────────────────────────────────────────────────────
+async function sendWalletHistory(req, res, expectedRole) {
+  const wallet = await getVerifiedWallet(req);
+  if (!wallet) {
+    return res.status(403).json({ success: false, message: "A verified wallet is required to view transaction history." });
+  }
+  if (expectedRole && req.user.role !== expectedRole) {
+    return res.status(403).json({ success: false, message: "You are not authorized to view this history." });
+  }
+
+  const pagination = parsePagination(req.query);
+  if (!pagination) return res.status(400).json({ success: false, message: "Invalid pagination or history filter." });
+
+  const escrowField = req.user.role === "landlord" ? "landlordWallet" : "studentWallet";
+  const escrows = await Escrow.find({ [escrowField]: wallet }).select("_id escrowId contractId blockchainNetwork");
+  const mongoIds = escrows.map((e) => String(e._id));
+  const legacyConditions = escrows
+    .filter((e) => Number.isSafeInteger(e.escrowId) && e.contractId && e.blockchainNetwork)
+    .map((e) => ({
+      escrowId: e.escrowId,
+      contractId: e.contractId,
+      network: e.blockchainNetwork,
+    }));
+
+  const query = {
+    $or: [
+      { actorWallet: wallet },
+      ...(mongoIds.length ? [{ mongoEscrowId: { $in: mongoIds } }] : []),
+      ...legacyConditions,
+    ],
+  };
+  if (pagination.type) query.action = pagination.type;
+
+  const [history, total] = await Promise.all([
+    TransactionHistory.find(query)
+      .sort({ createdAt: pagination.sortDir, _id: pagination.sortDir })
+      .skip(pagination.skip)
+      .limit(pagination.limit)
+      .lean(),
+    TransactionHistory.countDocuments(query),
+  ]);
+
+  return res.status(200).json({ success: true, history, total, page: pagination.page });
+}
+
 exports.getHistoryByEscrow = async (req, res) => {
   try {
-    const { escrowId } = req.params;
-    if (isNaN(Number(escrowId))) {
-      return res.status(400).json({ success: false, message: "Invalid Escrow ID." });
+    const escrowId = Number(req.params.escrowId);
+    if (!Number.isSafeInteger(escrowId) || escrowId < 0) {
+      return res.status(400).json({ success: false, message: "Invalid escrow ID." });
     }
 
-    const { sort = "newest", page = 1, limit = 20 } = req.query;
-    const sortDir = sort === "oldest" ? 1 : -1;
-    const skip = (Number(page) - 1) * Number(limit);
+    const escrow = await Escrow.findOne({ escrowId }).select("_id escrowId studentWallet landlordWallet contractId blockchainNetwork");
+    if (!escrow) return res.status(404).json({ success: false, message: "Escrow not found." });
+
+    if (req.user.role !== "admin") {
+      const wallet = await getVerifiedWallet(req);
+      if (!wallet || (wallet.toLowerCase() !== String(escrow.studentWallet).toLowerCase() && wallet.toLowerCase() !== String(escrow.landlordWallet).toLowerCase())) {
+        return res.status(403).json({ success: false, message: "You are not authorized to view this escrow history." });
+      }
+    }
+
+    const pagination = parsePagination(req.query);
+    if (!pagination) return res.status(400).json({ success: false, message: "Invalid pagination or history filter." });
+
+    const historyConditions = [{ mongoEscrowId: String(escrow._id) }];
+    if (escrow.contractId && escrow.blockchainNetwork) {
+      historyConditions.push({
+        escrowId: escrow.escrowId,
+        contractId: escrow.contractId,
+        network: escrow.blockchainNetwork,
+      });
+    }
+    const query = { $or: historyConditions };
+    if (pagination.type) query.action = pagination.type;
 
     const [history, total] = await Promise.all([
-      TransactionHistory.find({ escrowId: Number(escrowId) })
-        .sort({ createdAt: sortDir })
-        .skip(skip)
-        .limit(Number(limit)),
-      TransactionHistory.countDocuments({ escrowId: Number(escrowId) }),
+      TransactionHistory.find(query)
+        .sort({ createdAt: pagination.sortDir, _id: pagination.sortDir })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      TransactionHistory.countDocuments(query),
     ]);
 
-    res.status(200).json({ success: true, history, total, page: Number(page) });
+    return res.status(200).json({ success: true, history, total, page: pagination.page });
   } catch (error) {
-    console.error("Get History By Escrow Error:", error);
-    res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    console.error("Get escrow history failed:", error.name);
+    return res.status(500).json({ success: false, message: "Transaction history could not be retrieved." });
   }
 };
 
-// ─── GET /student/:wallet ─────────────────────────────────────────────────────
 exports.getHistoryByStudent = async (req, res) => {
   try {
-    const { wallet } = req.params;
-    if (!wallet) {
-      return res.status(400).json({ success: false, message: "Wallet address is required." });
-    }
-
-    const { sort = "newest", page = 1, limit = 20, type } = req.query;
-    const sortDir = sort === "oldest" ? 1 : -1;
-    const skip = (Number(page) - 1) * Number(limit);
-    const walletRegex = new RegExp("^" + wallet.trim() + "$", "i");
-
-    // Find all escrows where student is studentWallet
-    const escrows = await Escrow.find({ studentWallet: walletRegex });
-    const escrowMongoIds = escrows.map((e) => String(e._id));
-    const escrowNumericIds = escrows
-      .map((e) => e.escrowId)
-      .filter((id) => id !== undefined && id !== null);
-
-    const orConditions = [{ actorWallet: walletRegex }];
-    if (escrowMongoIds.length > 0) {
-      orConditions.push({ mongoEscrowId: { $in: escrowMongoIds } });
-    }
-    if (escrowNumericIds.length > 0) {
-      orConditions.push({ escrowId: { $in: escrowNumericIds } });
-    }
-
-    const query = { $or: orConditions };
-    if (type && type !== "All") query.action = type;
-
-    const [history, total] = await Promise.all([
-      TransactionHistory.find(query)
-        .sort({ createdAt: sortDir })
-        .skip(skip)
-        .limit(Number(limit)),
-      TransactionHistory.countDocuments(query),
-    ]);
-
-    res.status(200).json({ success: true, history, total, page: Number(page) });
+    return await sendWalletHistory(req, res, "student");
   } catch (error) {
-    console.error("Get History By Student Error:", error);
-    res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    console.error("Get student history failed:", error.name);
+    return res.status(500).json({ success: false, message: "Transaction history could not be retrieved." });
   }
 };
 
-// ─── GET /landlord/:wallet ────────────────────────────────────────────────────
 exports.getHistoryByLandlord = async (req, res) => {
   try {
-    const { wallet } = req.params;
-    if (!wallet) {
-      return res.status(400).json({ success: false, message: "Wallet address is required." });
-    }
-
-    const { sort = "newest", page = 1, limit = 20, type } = req.query;
-    const sortDir = sort === "oldest" ? 1 : -1;
-    const skip = (Number(page) - 1) * Number(limit);
-    const walletRegex = new RegExp("^" + wallet.trim() + "$", "i");
-
-    // Find all escrows where landlord is landlordWallet
-    const escrows = await Escrow.find({ landlordWallet: walletRegex });
-    const escrowMongoIds = escrows.map((e) => String(e._id));
-    const escrowNumericIds = escrows
-      .map((e) => e.escrowId)
-      .filter((id) => id !== undefined && id !== null);
-
-    const orConditions = [{ actorWallet: walletRegex }];
-    if (escrowMongoIds.length > 0) {
-      orConditions.push({ mongoEscrowId: { $in: escrowMongoIds } });
-    }
-    if (escrowNumericIds.length > 0) {
-      orConditions.push({ escrowId: { $in: escrowNumericIds } });
-    }
-
-    const query = { $or: orConditions };
-    if (type && type !== "All") query.action = type;
-
-    const [history, total] = await Promise.all([
-      TransactionHistory.find(query)
-        .sort({ createdAt: sortDir })
-        .skip(skip)
-        .limit(Number(limit)),
-      TransactionHistory.countDocuments(query),
-    ]);
-
-    res.status(200).json({ success: true, history, total, page: Number(page) });
+    return await sendWalletHistory(req, res, "landlord");
   } catch (error) {
-    console.error("Get History By Landlord Error:", error);
-    res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    console.error("Get landlord history failed:", error.name);
+    return res.status(500).json({ success: false, message: "Transaction history could not be retrieved." });
   }
 };
 
-// ─── GET /wallet/:wallet  (role-agnostic, used by the frontend) ───────────────
 exports.getHistoryByWallet = async (req, res) => {
   try {
-    const { wallet } = req.params;
-    if (!wallet) {
-      return res.status(400).json({ success: false, message: "Wallet address is required." });
+    const requestedWallet = req.params.wallet;
+    const verifiedWallet = await getVerifiedWallet(req);
+    if (!verifiedWallet || requestedWallet !== verifiedWallet) {
+      return res.status(403).json({ success: false, message: "You can only view history for your verified wallet." });
     }
-
-    const { sort = "newest", page = 1, limit = 20, type } = req.query;
-    const sortDir = sort === "oldest" ? 1 : -1;
-    const skip = (Number(page) - 1) * Number(limit);
-    const walletRegex = new RegExp("^" + wallet.trim() + "$", "i");
-
-    // Determine ownership query based on req.user.role
-    const escrowQuery = {};
-    if (req.user && req.user.role === "landlord") {
-      escrowQuery.landlordWallet = walletRegex;
-    } else {
-      escrowQuery.studentWallet = walletRegex;
-    }
-
-    const escrows = await Escrow.find(escrowQuery);
-    const escrowMongoIds = escrows.map((e) => String(e._id));
-    const escrowNumericIds = escrows
-      .map((e) => e.escrowId)
-      .filter((id) => id !== undefined && id !== null);
-
-    const orConditions = [{ actorWallet: walletRegex }];
-    if (escrowMongoIds.length > 0) {
-      orConditions.push({ mongoEscrowId: { $in: escrowMongoIds } });
-    }
-    if (escrowNumericIds.length > 0) {
-      orConditions.push({ escrowId: { $in: escrowNumericIds } });
-    }
-
-    const query = { $or: orConditions };
-    if (type && type !== "All") query.action = type;
-
-    const [history, total] = await Promise.all([
-      TransactionHistory.find(query)
-        .sort({ createdAt: sortDir })
-        .skip(skip)
-        .limit(Number(limit)),
-      TransactionHistory.countDocuments(query),
-    ]);
-
-    res.status(200).json({ success: true, history, total, page: Number(page) });
+    return await sendWalletHistory(req, res);
   } catch (error) {
-    console.error("Get History By Wallet Error:", error);
-    res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    console.error("Get wallet history failed:", error.name);
+    return res.status(500).json({ success: false, message: "Transaction history could not be retrieved." });
+  }
+};
+
+// Internal helper used only by trusted server code. It records application
+// events, not proof that an on-chain transaction succeeded.
+exports.createHistoryRecord = async (data) => {
+  try {
+    const existing = await TransactionHistory.findOne({ txHash: data.txHash });
+    if (existing) return existing;
+    return await TransactionHistory.create(data);
+  } catch (error) {
+    console.error("Create history record failed:", error.name);
+    return null;
   }
 };

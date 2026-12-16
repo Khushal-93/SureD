@@ -689,11 +689,10 @@ export const ProfilePage: React.FC<Props> = ({ role }) => {
         isWalletConnected: true,
         walletType: 'Freighter',
         network: 'Testnet',
-        walletVerified: true,
       };
       const response = await syncWallet(payload);
       setProfile(response.user as UserProfile);
-      showToast('Wallet connected successfully', 'success');
+      showToast('Wallet connected. Ownership verification is still pending.', 'warning');
       await loadProfile();
     } catch (err) {
       showToast(getErrorMessage(err), 'error');
@@ -706,7 +705,7 @@ export const ProfilePage: React.FC<Props> = ({ role }) => {
     setWalletLoading(true);
     setError('');
     try {
-      const response = await syncWallet({ walletAddress: '', isWalletConnected: false, walletType: '', network: 'Testnet', walletVerified: false });
+      const response = await syncWallet({ walletAddress: '', isWalletConnected: false, walletType: '', network: 'Testnet', });
       setProfile(response.user as UserProfile);
       showToast('Wallet disconnected', 'success');
       await loadProfile();
