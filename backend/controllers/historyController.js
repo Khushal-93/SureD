@@ -88,7 +88,7 @@ exports.getHistoryByEscrow = async (req, res) => {
 
     if (req.user.role !== "admin") {
       const wallet = await getVerifiedWallet(req);
-      if (!wallet || (wallet !== escrow.studentWallet && wallet !== escrow.landlordWallet)) {
+      if (!wallet || (wallet.toLowerCase() !== String(escrow.studentWallet).toLowerCase() && wallet.toLowerCase() !== String(escrow.landlordWallet).toLowerCase())) {
         return res.status(403).json({ success: false, message: "You are not authorized to view this escrow history." });
       }
     }
