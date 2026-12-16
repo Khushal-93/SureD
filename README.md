@@ -6,8 +6,8 @@
 
 <p>
   <a href="https://github.com/Khushal-93/SureD"><img src="https://img.shields.io/badge/Original%20Repository-Khushal--93%2FSureD-555B63?style=flat-square&logo=github&logoColor=white" alt="Original repository" /></a>
-  <a href="https://github.com/Khushal-93/SureD/actions/workflows/backend-security.yml"><img src="https://github.com/Khushal-93/SureD/actions/workflows/backend-security.yml/badge.svg" alt="Backend CI" /></a>
-  <a href="https://github.com/Khushal-93/SureD/actions/workflows/frontend-quality.yml"><img src="https://github.com/Khushal-93/SureD/actions/workflows/frontend-quality.yml/badge.svg" alt="Frontend CI" /></a>
+  <a href="https://github.com/omjoshi-2307/SureD/actions/workflows/backend-security.yml"><img src="https://github.com/omjoshi-2307/SureD/actions/workflows/backend-security.yml/badge.svg" alt="Backend CI" /></a>
+  <a href="https://github.com/omjoshi-2307/SureD/actions/workflows/frontend-quality.yml"><img src="https://github.com/omjoshi-2307/SureD/actions/workflows/frontend-quality.yml/badge.svg" alt="Frontend CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-A3A6AD?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -226,6 +226,7 @@ npm test
 # Frontend
 cd ../frontend
 npm run lint
+npm run typecheck
 npm run build
 
 # Soroban contract
@@ -233,7 +234,7 @@ cd ../contracts/suredeposit
 cargo test
 ```
 
-CI runs backend security checks and frontend lint/build checks. These workflows are not full API-to-blockchain end-to-end tests.
+CI runs backend security checks and frontend lint, TypeScript type-check, and production-build checks. These workflows are not full API-to-blockchain end-to-end tests.
 
 ## Repository structure
 
@@ -247,6 +248,7 @@ SureD/
 │   └── README.md             # Proposed SureD V2 direction
 ├── docs/
 │   └── assets/               # Custom monochrome README illustrations (SVG)
+├── LICENSE                   # MIT License
 ├── SECURITY.md               # Security baseline and release requirements
 └── README.md
 ```
@@ -282,7 +284,7 @@ Contributions are welcome.
 4. Update documentation when behavior or configuration changes.
 5. Do not bypass fail-closed controls to make a demo appear functional.
 
-Use [GitHub Issues](https://github.com/Khushal-93/SureD/issues) for bugs and feature discussions. Report security-sensitive issues privately to the maintainers.
+Use [GitHub Issues](https://github.com/omjoshi-2307/SureD/issues) for bugs and feature discussions. Report security-sensitive issues privately to the maintainers.
 
 ## License
 
@@ -343,7 +345,7 @@ The contributors below are identified from the commit history of the original [K
 
 <div align="center">
 
-[![Star History Chart](https://api.star-history.com/svg?repos=Khushal-93/SureD&type=Date)](https://star-history.com/#Khushal-93/SureD&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=omjoshi-2307/SureD&type=Date)](https://star-history.com/#omjoshi-2307/SureD&Date)
 
 </div>
 
@@ -371,7 +373,7 @@ Thanks to the Stellar Development Foundation, the Soroban ecosystem, Freighter, 
 
 **Made with care · Built on Stellar · Powered by Soroban**
 
-[GitHub Repository](https://github.com/Khushal-93/SureD) · [Report an Issue](https://github.com/Khushal-93/SureD/issues)
+[GitHub Repository](https://github.com/omjoshi-2307/SureD) · [Report an Issue](https://github.com/omjoshi-2307/SureD/issues)
 
 If SureD made you rethink how rental deposits should work, consider giving the repository a ⭐.
 

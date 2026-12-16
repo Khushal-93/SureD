@@ -21,13 +21,10 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const projectOwner = "Khushal-93";
-            const projectRepo = "SureD";
-
-            // Read contributors from the canonical project repository.
+            // Read contributors from the repository that owns this workflow.
             const contributors = await github.paginate(
               github.rest.repos.listContributors,
-              { owner: projectOwner, repo: projectRepo, per_page: 100, anon: false }
+              { owner, repo, per_page: 100, anon: false }
             );
 
             const people = contributors
