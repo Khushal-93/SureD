@@ -3,36 +3,45 @@ import DocsLayout from '../DocsLayout';
 
 const UserGuide: React.FC = () => {
   const relatedLinks = [
-    { title: "Smart Contract Documentation", href: "/docs/smart-contracts", description: "Learn how the escrow is locked on-chain." },
-    { title: "Troubleshooting", href: "/docs/troubleshooting", description: "Having issues? Find solutions here." }
+    { title: "Smart Contract Documentation", href: "/docs/smart-contracts", description: "Understand the current V1 contract state machine." },
+    { title: "Troubleshooting", href: "/docs/troubleshooting", description: "Understand current feature restrictions." }
   ];
 
+  const headingStyle: React.CSSProperties = {
+    fontFamily: "'Space Grotesk', sans-serif",
+    fontSize: '1.5rem',
+    fontWeight: 600,
+    color: '#fff',
+    marginBottom: 12,
+  };
+
   return (
-    <DocsLayout 
-      title="User Guide" 
-      description="Step-by-step tutorials on creating escrows, managing deposits, and approving refunds."
+    <DocsLayout
+      title="User Guide"
+      description="The intended SureD V1 escrow workflow and the current restrictions on using it."
       relatedLinks={relatedLinks}
     >
       <section>
-        <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.75rem', fontWeight: 600, color: '#fff', marginBottom: 16 }}>For Students: Creating an Escrow</h2>
-        <p>Creating an escrow deposit protects your funds until you and the landlord agree the terms have been met (or the lease concludes).</p>
+        <h2 style={headingStyle}>Intended tenant workflow</h2>
         <ol style={{ paddingLeft: 24, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <li>Navigate to your dashboard and click <strong>Create Escrow</strong>.</li>
-          <li>Enter the Landlord's Stellar public key or their registered DepositSafe email.</li>
-          <li>Enter the deposit amount in XLM (or supported stablecoins).</li>
-          <li>Set the unlock conditions (e.g., duration, or mutual agreement).</li>
-          <li>Confirm the transaction via your Freighter wallet. The funds will be deducted and locked in the smart contract.</li>
+          <li>The tenant would create an escrow with the landlord's Stellar address and agreed deposit amount.</li>
+          <li>The tenant would authorize the deposit transaction using a supported wallet.</li>
+          <li>The tenant and landlord would each provide the required confirmation.</li>
+          <li>After both confirmations, the landlord would authorize the contract release; the contract also contains a refund path for supported states.</li>
         </ol>
+        <p>This describes the contract's intended V1 flow, not an available live application workflow at this time.</p>
       </section>
 
       <section>
-        <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.75rem', fontWeight: 600, color: '#fff', marginBottom: 16 }}>For Landlords: Approving and Releasing</h2>
-        <p>Landlords can view all incoming and active escrows from their dashboard.</p>
-        <ul style={{ paddingLeft: 24, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <li><strong>Incoming Escrows:</strong> Review requests sent by students. You can verify the amount and conditions before accepting the agreement.</li>
-          <li><strong>Releasing Funds:</strong> At the end of the tenancy, if there are no disputes, navigate to the escrow details page and click <strong>Approve Release</strong>. This will sign a transaction allowing the smart contract to return the funds to the student.</li>
-          <li><strong>Claiming Deductions:</strong> If damages occurred, you can initiate a partial claim. The student will be notified and must approve the partial release.</li>
-        </ul>
+        <h2 style={headingStyle}>Intended landlord workflow</h2>
+        <p>The landlord would review the escrow details, confirm the agreed move-in step, and authorize release only when the contract conditions are satisfied. The contract's current refund function is landlord-authorized and returns the full escrow amount to the student in its supported states.</p>
+        <p>Partial deductions, arbitration, evidence-based disputes, and automatic release deadlines are not implemented by the current V1 contract.</p>
+      </section>
+
+      <section>
+        <h2 style={headingStyle}>Current availability and safety</h2>
+        <p>Escrow write API routes are blocked with HTTP 503 until the backend independently verifies Soroban transactions and resulting state. Frontend live escrow signing is disabled. Wallet addresses are not cryptographically verified, so wallet-dependent access remains restricted.</p>
+        <p>Do not attempt to create, fund, confirm, release, or refund a live escrow through the UI or by calling the API directly. Do not use real funds. Follow the repository SECURITY.md for the work required before these operations can be re-enabled.</p>
       </section>
     </DocsLayout>
   );
