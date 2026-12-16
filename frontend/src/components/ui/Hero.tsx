@@ -50,7 +50,7 @@ const DashboardMock: React.FC = () => (
         flexShrink: 0,
       }}
     >
-      <LogoMark size={26} style={{ filter: 'drop-shadow(0 0 8px rgba(168,85,247,0.4))' }} />
+      <LogoMark size={26} style={{ filter: 'drop-shadow(0 0 8px rgba(232,115,74,0.14))' }} />
       {[0.5, 0.25, 0.25, 0.25].map((op, i) => (
         <span
           key={i}
@@ -191,7 +191,7 @@ const DashboardMock: React.FC = () => (
 
       {/* Fee line */}
       <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '0.65rem', color: 'rgba(255,255,255,0.35)' }}>
-        Network fee <span className="mono-addr" style={{ color: '#A78BFA' }}>≈ ₹0.001</span> · settles in ~5s on Stellar
+        Network fee <span className="mono-addr" style={{ color: '#F0956B' }}>≈ ₹0.001</span> · settles in ~5s on Stellar
       </p>
     </div>
   </div>
@@ -268,7 +268,7 @@ const Hero: React.FC = () => {
           width: 'min(900px, 120vw)',
           height: 'min(900px, 120vw)',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(124,92,255,0.25) 0%, transparent 65%)',
+          background: 'radial-gradient(circle, rgba(232,115,74,0.10) 0%, transparent 65%)',
           filter: 'blur(60px)',
           pointerEvents: 'none',
         }}
@@ -300,7 +300,7 @@ const Hero: React.FC = () => {
               marginBottom: 32,
             }}
           >
-            <Sparkle size={13} color="#A78BFA" />
+            <Sparkle size={13} color="#F0956B" />
             <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 500, fontSize: '0.8rem', color: 'rgba(255,255,255,0.8)' }}>
               New: Instant escrow on Stellar Soroban
             </span>
@@ -378,7 +378,7 @@ const Hero: React.FC = () => {
                 animation: 'bloom 6s ease-in-out infinite',
               }}
             >
-              {/* Violet bloom */}
+              {/* Orange bloom */}
               <div
                 style={{
                   position: 'absolute',
@@ -387,11 +387,11 @@ const Hero: React.FC = () => {
                   transform: 'translate(-50%, -50%)',
                   width: '120%',
                   height: '150%',
-                  background: 'radial-gradient(ellipse 60% 45% at center, rgba(124,92,255,0.5) 0%, rgba(124,92,255,0.18) 45%, transparent 70%)',
+                  background: 'radial-gradient(ellipse 60% 45% at center, rgba(232,115,74,0.16) 0%, rgba(232,115,74,0.08) 45%, transparent 70%)',
                   filter: 'blur(28px)',
                 }}
               />
-              {/* Intense white-violet horizontal light slit */}
+              {/* Intense white-orange horizontal light slit */}
               <div
                 style={{
                   position: 'absolute',
@@ -402,8 +402,8 @@ const Hero: React.FC = () => {
                   transform: 'translateY(-50%)',
                   borderRadius: 999,
                   background:
-                    'linear-gradient(90deg, transparent 0%, rgba(167,139,250,0.85) 15%, #FFFFFF 50%, rgba(167,139,250,0.85) 85%, transparent 100%)',
-                  boxShadow: '0 0 60px 12px rgba(124,92,255,0.6), 0 0 20px 4px rgba(224,215,255,0.8)',
+                    'linear-gradient(90deg, transparent 0%, rgba(240,149,107,0.30) 15%, #FFFFFF 50%, rgba(240,149,107,0.30) 85%, transparent 100%)',
+                  boxShadow: '0 0 60px 12px rgba(232,115,74,0.18), 0 0 20px 4px rgba(255,240,234,0.35)',
                 }}
               />
               {/* Secondary softer slit above, like an eclipse rim */}
@@ -434,7 +434,7 @@ const Hero: React.FC = () => {
                 borderRadius: '50%',
                 padding: 1,
                 background:
-                  'conic-gradient(from 0deg, transparent 0%, rgba(224,215,255,0.8) 10%, transparent 28%, transparent 55%, rgba(124,92,255,0.45) 72%, transparent 88%)',
+                  'conic-gradient(from 0deg, transparent 0%, rgba(255,240,234,0.35) 10%, transparent 28%, transparent 55%, rgba(124,92,255,0.45) 72%, transparent 88%)',
                 WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                 WebkitMaskComposite: 'xor',
                 maskComposite: 'exclude',
@@ -514,7 +514,7 @@ const Hero: React.FC = () => {
               border: '1px solid rgba(255,255,255,0.12)',
               borderTop: '1px solid rgba(224,215,255,0.45)',
               background: 'rgba(255,255,255,0.03)',
-              boxShadow: '0 -20px 80px rgba(124,92,255,0.25), 0 40px 80px rgba(0,0,0,0.6)',
+              boxShadow: '0 -20px 80px rgba(232,115,74,0.10), 0 40px 80px rgba(0,0,0,0.6)',
               overflow: 'hidden',
             }}
           >
