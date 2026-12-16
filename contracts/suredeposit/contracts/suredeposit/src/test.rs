@@ -221,11 +221,17 @@ fn test_release_before_funding_fails() {
 
 #[test]
 fn test_each_confirmation_emits_an_event() {
-    let (env, client, _) = setup();
+    let (env, client, token_id) = setup();
     let student = Address::generate(&env);
     let landlord = Address::generate(&env);
 
     client.initialize(&student, &landlord, &1000);
+
+    // Confirmations are only valid after the escrow has been funded.
+    let token_admin = token::StellarAssetClient::new(&env, &token_id);
+    token_admin.mint(&student, &10_000);
+    client.deposit(&1, &student);
+
     let events_before_confirmations = env.events().all().len();
 
     client.confirm(&1, &student);
