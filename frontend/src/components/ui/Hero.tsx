@@ -415,7 +415,7 @@ const Hero: React.FC = () => {
                   top: '48%',
                   height: 2,
                   borderRadius: 999,
-                  background: 'linear-gradient(90deg, transparent, rgba(224,215,255,0.5), transparent)',
+                  background: 'linear-gradient(90deg, transparent, rgba(255,240,234,0.22), transparent)',
                   filter: 'blur(2px)',
                 }}
               />
@@ -434,7 +434,7 @@ const Hero: React.FC = () => {
                 borderRadius: '50%',
                 padding: 1,
                 background:
-                  'conic-gradient(from 0deg, transparent 0%, rgba(255,240,234,0.35) 10%, transparent 28%, transparent 55%, rgba(124,92,255,0.45) 72%, transparent 88%)',
+                  'conic-gradient(from 0deg, transparent 0%, rgba(255,240,234,0.35) 10%, transparent 28%, transparent 55%, rgba(232,115,74,0.14) 72%, transparent 88%)',
                 WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                 WebkitMaskComposite: 'xor',
                 maskComposite: 'exclude',
@@ -512,7 +512,7 @@ const Hero: React.FC = () => {
               willChange: 'transform',
               borderRadius: 16,
               border: '1px solid rgba(255,255,255,0.12)',
-              borderTop: '1px solid rgba(224,215,255,0.45)',
+              borderTop: '1px solid rgba(255,240,234,0.20)',
               background: 'rgba(255,255,255,0.03)',
               boxShadow: '0 -20px 80px rgba(232,115,74,0.10), 0 40px 80px rgba(0,0,0,0.6)',
               overflow: 'hidden',
