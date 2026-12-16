@@ -274,21 +274,45 @@ Use [GitHub Issues](https://github.com/Khushal-93/SureD/issues) for bugs and fea
 
 Released under the [MIT License](LICENSE).
 
-## 👥 Contributors
+## ✍️ Authors
 
-SureD is maintained in the original [Khushal-93/SureD](https://github.com/Khushal-93/SureD) repository. Contributions are reflected in the repository's commit history.
+The contributors below are identified from the commit history of the original [Khushal-93/SureD](https://github.com/Khushal-93/SureD) repository. Roles summarize the work visible in their commits.
 
-- [Khushal Choudhary](https://github.com/Khushal-93)
-- [Om Joshi](https://github.com/omjoshi-2307)
-- [Tushar15769](https://github.com/Tushar15769)
-- [pushkarshinde007](https://github.com/pushkarshinde007)
+| Author | Role | Contributions |
+|---|---|---|
+| [Khushal Choudhary](https://github.com/Khushal-93) | Project Creator & Lead Developer | Core product, Soroban smart contracts, full-stack development, deployment |
+| [Om Joshi](https://github.com/omjoshi-2307) | Full-Stack Contributor | Frontend UI, legal pages, documentation, escrow, authentication and history stabilization |
+| [Tushar15769](https://github.com/Tushar15769) | Backend & Integration Contributor | Backend foundation, authentication, wallet integration, escrow workflow, transaction history |
+| [pushkarshinde007](https://github.com/pushkarshinde007) | Developer Experience Contributor | Project scripts, unified development workflow, favicon |
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Khushal-93/SureD&type=Date)](https://star-history.com/#Khushal-93/SureD&Date)
+
+## 🙏 Acknowledgements
+
+Standing on the shoulders of giants.
+
+- **[Stellar Development Foundation](https://stellar.org/)** — for the Stellar network and ecosystem.
+- **[Soroban](https://soroban.stellar.org/)** — for bringing smart contracts to Stellar.
+- **[Freighter](https://www.freighter.app/)** — for non-custodial Stellar wallet tooling.
+- **[The Rust Community](https://www.rust-lang.org/community)** — for the language and ecosystem used for contract development.
+- **[React, Vite and Tailwind CSS](https://react.dev/)** — for the frontend development ecosystem.
+- **The open-source community** — for the libraries, documentation and examples that support this project.
+- **Hackathon organizers and mentors** — for the opportunities and guidance that helped shape the project.
 
 ---
 
 <div align="center">
 
-**SureD** · Exploring transparent rental security deposits
+### SureD
 
-Built with Stellar · Soroban · Rust · React
+**Made with care · Built on Stellar · Powered by Soroban**
+
+[GitHub Repository](https://github.com/Khushal-93/SureD) · [Report an Issue](https://github.com/Khushal-93/SureD/issues)
+
+If SureD made you rethink how rental deposits should work, consider giving the repository a ⭐.
+
+© 2026 SureD Contributors · Released under the [MIT License](LICENSE)
 
 </div>
