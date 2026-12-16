@@ -38,7 +38,7 @@ jobs:
               const login = person.login;
               const profile = person.html_url || `https://github.com/${login}`;
               const avatar = person.avatar_url;
-              return `| <a href="${profile}"><img src="${avatar}&s=64" width="48" height="48" alt="@${login}" /></a> &nbsp; [`@${login}`](${profile}) |`;
+              return `| <a href="${profile}"><img src="${avatar}&s=64" width="48" height="48" alt="@${login}" /></a> &nbsp; [@${login}](${profile}) |`;
             });
 
             const gallery = [
