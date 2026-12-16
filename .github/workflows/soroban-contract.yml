@@ -1,0 +1,28 @@
+name: Soroban Contract Tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "contracts/suredeposit/**"
+      - ".github/workflows/soroban-contract.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "contracts/suredeposit/**"
+      - ".github/workflows/soroban-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Run Soroban contract tests
+        run: cargo test --manifest-path contracts/suredeposit/Cargo.toml

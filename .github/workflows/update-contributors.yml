@@ -21,14 +21,29 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            // Read contributors from the repository that owns this workflow.
-            const contributors = await github.paginate(
-              github.rest.repos.listContributors,
-              { owner, repo, per_page: 100, anon: false }
+            // A fork inherits the upstream commit history. Filter by the fork's
+            // creation timestamp so this gallery reflects contributors to this fork.
+            const { data: repository } = await github.rest.repos.get({ owner, repo });
+            const forkCommits = await github.paginate(
+              github.rest.repos.listCommits,
+              {
+                owner,
+                repo,
+                sha: repository.default_branch,
+                since: repository.created_at,
+                per_page: 100
+              }
             );
 
-            const people = contributors
-              .filter(person => person.login && person.type !== "Bot")
+            const peopleByLogin = new Map();
+            for (const commit of forkCommits) {
+              const person = commit.author;
+              if (person?.login && person.type !== "Bot") {
+                peopleByLogin.set(person.login, person);
+              }
+            }
+
+            const people = [...peopleByLogin.values()]
               .sort((a, b) => a.login.localeCompare(b.login));
 
             const rows = people.map(person => {

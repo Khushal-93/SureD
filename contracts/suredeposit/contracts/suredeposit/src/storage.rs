@@ -40,6 +40,9 @@ pub fn get_escrow(env: &Env, escrow_id: u64) -> Option<Escrow> {
     let escrow = env.storage().persistent().get(&key);
     if escrow.is_some() {
         extend_persistent_ttl(env, &key);
+        extend_instance_ttl(env);
+        // Keep the shared ID counter alive while any escrow is being accessed.
+        let _ = get_next_escrow_id(env);
     }
     escrow
 }

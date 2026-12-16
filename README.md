@@ -292,7 +292,7 @@ Released under the [MIT License](LICENSE).
 
 ## Community contributors
 
-The gallery below is refreshed automatically from GitHub's contributor data for this repository. Each contributor's avatar and GitHub username link directly to their profile.
+The gallery below is refreshed from commits authored in this fork since it was created, excluding inherited upstream history. Each contributor's avatar and GitHub username link directly to their profile.
 
 <!-- CONTRIBUTORS:START -->
 
