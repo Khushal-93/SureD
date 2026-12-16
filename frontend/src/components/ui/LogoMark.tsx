@@ -12,7 +12,7 @@ interface LogoMarkProps {
 /**
  * Redesigned SureDeposit brand logo mark.
  * Features a slanted left parallelogram and a stylized right peak,
- * with rounded corners and a vibrant violet/purple neon gradient glow.
+ * with rounded corners and a vibrant orange/orange neon gradient glow.
  */
 const LogoMark: React.FC<LogoMarkProps> = ({ size = 32, ghost = false, className, style }) => {
   const uid = useId().replace(/:/g, '');
@@ -56,8 +56,8 @@ const LogoMark: React.FC<LogoMarkProps> = ({ size = 32, ghost = false, className
     >
       <defs>
         <linearGradient id={`${uid}-grad`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#C084FC" />
-          <stop offset="1" stopColor="#8B5CF6" />
+          <stop offset="0" stopColor="#F0956B" />
+          <stop offset="1" stopColor="#E8734A" />
         </linearGradient>
       </defs>
       <g 
