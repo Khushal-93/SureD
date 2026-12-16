@@ -16,7 +16,7 @@ const LEGACY_WALLET_FILTER = {
     { walletVerifiedAddress: { $exists: false } },
     { walletVerifiedAddress: "" },
     { $expr: { $ne: ["$walletVerifiedAddress", "$walletAddress"] } },
-    { $expr: { $gt: ["$walletVerifiedAt", "$NOW"] } },
+    { $expr: { $gt: ["$walletVerifiedAt", "$$NOW"] } },
   ],
 };
 
@@ -39,7 +39,7 @@ const LEGACY_EMAIL_FILTER = {
     { emailVerifiedAt: null },
     { emailVerifiedAt: { $not: { $type: "date" } } },
     { emailVerificationMethod: { $ne: "email_token" } },
-    { $expr: { $gt: ["$emailVerifiedAt", "$NOW"] } },
+    { $expr: { $gt: ["$emailVerifiedAt", "$$NOW"] } },
   ],
 };
 
@@ -62,7 +62,7 @@ const LEGACY_GOOGLE_REPORT_FILTER = {
     { emailVerifiedAt: null },
     { emailVerifiedAt: { $not: { $type: "date" } } },
     { emailVerificationMethod: { $ne: "google_id_token" } },
-    { $expr: { $gt: ["$emailVerifiedAt", "$NOW"] } },
+    { $expr: { $gt: ["$emailVerifiedAt", "$$NOW"] } },
   ],
 };
 
