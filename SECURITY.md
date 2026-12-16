@@ -17,6 +17,7 @@
 - API errors no longer expose internal exception messages.
 - Profile and wallet updates use explicit field allowlists and type checks.
 - A client cannot mark a wallet as verified. Wallet addresses remain untrusted until a server-verified signature challenge is implemented.
+- Email/password registration and login are blocked for unverified email accounts. Public email registration currently returns `503 EMAIL_VERIFICATION_UNAVAILABLE` because no email verification delivery/consumption flow is configured. Verified Google sign-in remains available. Do not enable email registration until one-time verification tokens, expiry, resend throttling, and token consumption are implemented and tested.
 - Password recovery is temporarily disabled. The previous implementation returned the OTP in the HTTP response and printed it in logs. Do not re-enable recovery until a trusted email-delivery provider, hashed one-time tokens, expiry, attempt limits, and generic responses are implemented.
 - Escrow mutation endpoints fail closed. A transaction hash supplied by the browser is not proof of successful execution. Do not re-enable these endpoints until the backend independently verifies the transaction, network, contract, invoked method, signer, arguments, and resulting contract state.
 - Escrow and transaction-history reads enforce verified-wallet participant authorization.
