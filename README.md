@@ -298,7 +298,6 @@ The gallery below is refreshed from commits unique to this fork and excludes com
 
 | Contributor |
 |:--|
-| <a href="https://github.com/Khushal-93"><img src="https://avatars.githubusercontent.com/u/246247607?v=4&s=64" width="48" height="48" alt="@Khushal-93" /></a> &nbsp; [@Khushal-93](https://github.com/Khushal-93) |
 | <a href="https://github.com/omjoshi-2307"><img src="https://avatars.githubusercontent.com/u/230161414?v=4&s=64" width="48" height="48" alt="@omjoshi-2307" /></a> &nbsp; [@omjoshi-2307](https://github.com/omjoshi-2307) |
 <!-- CONTRIBUTORS:END -->
 
