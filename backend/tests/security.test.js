@@ -8,6 +8,7 @@ const User = require("../models/User");
 const Escrow = require("../models/Escrow");
 const TransactionHistory = require("../models/TransactionHistory");
 const authMiddleware = require("../middleware/authMiddleware");
+const errorHandler = require("../middleware/errorHandler");
 const requireChainVerification = require("../middleware/requireChainVerification");
 const authController = require("../controllers/authController");
 const escrowController = require("../controllers/escrowController");
@@ -23,6 +24,9 @@ const {
   runLegacyVerificationMigration,
   CLEAR_WALLET_VERIFICATION_UPDATE,
   CLEAR_EMAIL_VERIFICATION_UPDATE,
+  LEGACY_WALLET_FILTER,
+  LEGACY_EMAIL_FILTER,
+  LEGACY_GOOGLE_REPORT_FILTER,
 } = require("../scripts/migrateLegacyVerification");
 
 const WALLET_A = "G" + "A".repeat(55);
@@ -711,5 +715,63 @@ describe("Legacy verification migration script", () => {
     assert.deepEqual(updateCalls[0].update, CLEAR_WALLET_VERIFICATION_UPDATE);
     assert.deepEqual(updateCalls[1].update, CLEAR_EMAIL_VERIFICATION_UPDATE);
     assert.equal(updateCalls[1].filter.provider, "email");
+  });
+});
+
+describe("Follow-up security regression checks", () => {
+  test("malformed JSON receives HTTP 400 without exposing parser details", () => {
+    const req = { method: "POST", originalUrl: "/api/auth/login" };
+    const res = mockResponse();
+    res.headersSent = false;
+
+    errorHandler({
+      type: "entity.parse.failed",
+      status: 400,
+      message: "Unexpected token SECRET at position 1",
+    }, req, res, () => {
+      throw new Error("next must not be called for malformed JSON");
+    });
+
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    assert.equal(res.body.message, "Invalid JSON request body.");
+    assert.doesNotMatch(JSON.stringify(res.body), /SECRET|Unexpected token/);
+  });
+
+  test("Google sign-in rejects missing, blank, or oversized subject before database lookup", async (t) => {
+    process.env.GOOGLE_CLIENT_ID = "test-google-client-id";
+    const payload = {
+      email: "subject-test@example.com",
+      email_verified: true,
+      name: "Subject Test",
+    };
+    t.mock.method(OAuth2Client.prototype, "verifyIdToken", async () => ({
+      getPayload: () => ({ ...payload }),
+    }));
+    const findOneMock = t.mock.method(User, "findOne", () => {
+      throw new Error("User.findOne must not run without a valid Google subject");
+    });
+
+    for (const subject of [undefined, "   ", "s".repeat(256)]) {
+      payload.sub = subject;
+      const res = mockResponse();
+      await authController.googleLogin({ body: { credential: "verified-id-token" } }, res);
+      assert.equal(res.statusCode, 401);
+      assert.equal(res.body.token, undefined);
+    }
+
+    assert.equal(findOneMock.mock.calls.length, 0);
+  });
+
+  test("legacy verification migration filters revoke future-dated provenance", () => {
+    const hasFutureDateCondition = (filter, field) =>
+      filter.$or.some((condition) =>
+        condition.$expr?.$gt?.[0] === `$${field}` &&
+        condition.$expr.$gt[1] === "$$NOW"
+      );
+
+    assert.equal(hasFutureDateCondition(LEGACY_WALLET_FILTER, "walletVerifiedAt"), true);
+    assert.equal(hasFutureDateCondition(LEGACY_EMAIL_FILTER, "emailVerifiedAt"), true);
+    assert.equal(hasFutureDateCondition(LEGACY_GOOGLE_REPORT_FILTER, "emailVerifiedAt"), true);
   });
 });

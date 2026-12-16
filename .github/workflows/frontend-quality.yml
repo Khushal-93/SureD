@@ -1,6 +1,7 @@
 name: Frontend Quality Checks
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "frontend/**"

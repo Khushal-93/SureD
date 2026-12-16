@@ -101,6 +101,9 @@ exports.googleLogin = async (req, res) => {
       return res.status(401).json({ success: false, message: "A verified Google email address is required." });
     }
     const googleSub = typeof payload.sub === "string" ? payload.sub.trim() : "";
+    if (!googleSub || googleSub.length > 255) {
+      return res.status(401).json({ success: false, message: "Google authentication failed." });
+    }
     let user = await User.findOne({ email }).select("+googleSub");
 
     if (user) {
