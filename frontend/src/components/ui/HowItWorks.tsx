@@ -59,7 +59,7 @@ const ConnectorPath: React.FC<{ drawn: boolean; animate: boolean }> = ({ drawn, 
   >
     <path
       d="M 0 20 C 170 -8, 330 48, 500 20 C 670 -8, 830 48, 1000 20"
-      stroke="rgba(232,115,74,0.14)"
+      stroke="rgba(124,92,255,0.45)"
       strokeWidth="2"
       strokeDasharray="1 14"
       strokeLinecap="round"
@@ -72,7 +72,7 @@ const ConnectorPath: React.FC<{ drawn: boolean; animate: boolean }> = ({ drawn, 
       }}
     />
     {animate && (
-      <circle r="4" fill="#FFF0EA" style={{ filter: 'drop-shadow(0 0 6px rgba(232,115,74,0.22))' }}>
+      <circle r="4" fill="#E0D7FF" style={{ filter: 'drop-shadow(0 0 6px rgba(124,92,255,0.9))' }}>
         <animateMotion
           dur="7s"
           repeatCount="indefinite"
@@ -135,8 +135,8 @@ const HowItWorks: React.FC = () => {
                 width: 6,
                 height: 6,
                 borderRadius: '50%',
-                background: '#F0956B',
-                boxShadow: '0 0 8px rgba(232,115,74,0.22)',
+                background: '#A78BFA',
+                boxShadow: '0 0 8px rgba(124,92,255,0.8)',
               }}
             />
             <span
@@ -195,7 +195,7 @@ const HowItWorks: React.FC = () => {
                     borderRadius: '50%',
                     background: `radial-gradient(circle, ${step.color}22 0%, transparent 70%)`,
                     border: `1px solid ${step.color}44`,
-                    boxShadow: `0 0 20px ${step.color}33, 0 0 32px rgba(232,115,74,0.06)`,
+                    boxShadow: `0 0 20px ${step.color}33, 0 0 32px rgba(124,92,255,0.15)`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -258,7 +258,7 @@ const HowItWorks: React.FC = () => {
               fontFamily: "'Inter', sans-serif",
               fontWeight: 500,
               fontSize: '0.9rem',
-              color: '#F0956B',
+              color: '#A78BFA',
               textDecoration: 'none',
             }}
           >
