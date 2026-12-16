@@ -37,7 +37,7 @@ const PLANS: Plan[] = [
 ];
 
 const CheckIcon: React.FC = () => (
-  <Check size={15} strokeWidth={2.5} aria-hidden="true" style={{ color: '#F0956B', flexShrink: 0 }} />
+  <Check size={15} strokeWidth={2.5} aria-hidden="true" style={{ color: '#A78BFA', flexShrink: 0 }} />
 );
 
 const PlanCard: React.FC<{ plan: Plan; index: number }> = ({ plan, index }) => {
@@ -55,9 +55,9 @@ const PlanCard: React.FC<{ plan: Plan; index: number }> = ({ plan, index }) => {
         ...(plan.hero
           ? {
               background:
-                'linear-gradient(rgba(24,22,20,0.94), rgba(24,22,20,0.94)) padding-box, linear-gradient(135deg, #E8734A, #F0956B) border-box',
+                'linear-gradient(rgba(18,15,30,0.92), rgba(18,15,30,0.92)) padding-box, linear-gradient(135deg, #7C5CFF, #A78BFA) border-box',
               border: '1.5px solid transparent',
-              boxShadow: 'inset 0 0 48px rgba(232,115,74,0.06), 0 0 40px rgba(232,115,74,0.08)',
+              boxShadow: 'inset 0 0 48px rgba(124,92,255,0.12), 0 0 40px rgba(124,92,255,0.18)',
               position: 'relative' as const,
             }
           : {}),
@@ -77,7 +77,7 @@ const PlanCard: React.FC<{ plan: Plan; index: number }> = ({ plan, index }) => {
             fontWeight: 600,
             fontSize: '0.7rem',
             letterSpacing: '0.08em',
-            color: '#FFF0EA',
+            color: '#E0D7FF',
             whiteSpace: 'nowrap',
           }}
         >
