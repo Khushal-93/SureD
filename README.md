@@ -290,17 +290,6 @@ Use [GitHub Issues](https://github.com/omjoshi-2307/SureD/issues) for bugs and f
 
 Released under the [MIT License](LICENSE).
 
-## Community contributors
-
-The gallery below is refreshed from commits unique to this fork and excludes commits already present in the upstream repository. Each contributor's avatar and GitHub username link directly to their profile.
-
-<!-- CONTRIBUTORS:START -->
-
-| Contributor |
-|:--|
-| <a href="https://github.com/omjoshi-2307"><img src="https://avatars.githubusercontent.com/u/230161414?v=4&s=64" width="48" height="48" alt="@omjoshi-2307" /></a> &nbsp; [@omjoshi-2307](https://github.com/omjoshi-2307) |
-<!-- CONTRIBUTORS:END -->
-
 ## Project authors & original contributors
 
 The contributors below are identified from the commit history of the original [Khushal-93/SureD](https://github.com/Khushal-93/SureD) repository. Roles summarize the work visible in their commits.
