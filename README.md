@@ -31,7 +31,7 @@
 [![Soroban](https://img.shields.io/badge/Soroban-Smart_Contracts-F59E0B?style=for-the-badge&logoColor=white&labelColor=0D1117)](https://soroban.stellar.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=0D1117)](https://www.typescriptlang.org/)
 
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black&labelColor=0D1117)](https://react.dev)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black&labelColor=0D1117)](https://react.dev)
 [![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=0D1117)](https://nodejs.org)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=for-the-badge&logo=mongodb&logoColor=white&labelColor=0D1117)](https://www.mongodb.com)
 [![Open Source](https://img.shields.io/badge/Open-Source-EC4899?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=0D1117)](#contributing)
@@ -373,11 +373,15 @@ Events make every escrow independently indexable by explorers and off-chain serv
 ### Security Model
 
 > [!IMPORTANT]
-> **Every mutating function enforces two independent gates:**
-> 1. **Identity** — `caller.require_auth()` cryptographically proves the transaction was signed by the claimed address.
-> 2. **Role** — explicit checks that the caller is the student (deposit) or the landlord (release/refund) recorded on this exact escrow.
+The Soroban contract uses `require_auth()`, participant checks, and state-transition validation for on-chain calls. The application API adds a separate security boundary:
 >
-> Combined with strict state-transition validation, no sequence of calls — by anyone — can move funds outside the designed lifecycle.
+> - JWT authentication uses HS256, issuer/audience claims, a 15-minute expiry, and a fresh database role/account lookup.
+> - Public registration is restricted to student/landlord roles; email/password registration is currently unavailable until email verification exists. Verified Google sign-in is supported.
+> - A wallet address saved by a user is **unverified** until a server-verified signature challenge is implemented. The client cannot set the verification flag.
+> - Escrow write routes fail closed with `503 CHAIN_VERIFICATION_REQUIRED` until the backend independently verifies Soroban transactions and resulting contract state.
+> - Frontend live escrow signing is disabled to avoid successful chain transactions that the blocked API cannot safely reconcile.
+>
+> These controls strengthen the security baseline; they are not a completed security audit or production certification. See [SECURITY.md](SECURITY.md).
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
@@ -395,10 +399,10 @@ Events make every escrow independently indexable by explorers and off-chain serv
 
 | Layer | Technology | Why |
 |---|---|---|
-| **Frontend** | React 18 · TypeScript · Vite · Tailwind CSS 4 · React Router 7 · Lucide Icons | Fast DX, type safety, utility-first premium UI |
+| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS 4 · React Router 7 · Lucide Icons | Fast DX, type safety, utility-first premium UI |
 | **Backend** | Node.js · Express · JWT · Google OAuth | Lightweight status mirror + role-based auth |
 | **Blockchain** | Stellar (Testnet) · Soroban · Rust · soroban-sdk 26 | 5-second finality, sub-cent fees, memory-safe contracts |
-| **Wallet** | Freighter (browser extension) · `@stellar/stellar-sdk` v15 | Non-custodial signing, XDR build / simulate / submit |
+| **Wallet** | Freighter API 6.x · `@stellar/stellar-sdk` v15 (frontend); Stellar SDK 16.x (backend) | Non-custodial signing, XDR build / simulate / submit |
 | **Database** | MongoDB · Mongoose | Off-chain index for dashboards and history |
 | **Testing** | `cargo test` · Soroban testutils · test snapshots | Deterministic contract-level verification |
 | **Deployment** | Stellar CLI · Vite build · Express server | One-command contract deploys |
@@ -491,104 +495,96 @@ SureD/
 
 ### Prerequisites
 
-| Tool | Version | Install |
-|---|---|---|
-| Rust | stable | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
-| Stellar CLI | latest | `cargo install --locked stellar-cli` |
-| Node.js | ≥ 18 | [nodejs.org](https://nodejs.org) |
-| MongoDB | ≥ 6 | Local or [Atlas](https://www.mongodb.com/atlas) |
-| Freighter | latest | [freighter.app](https://www.freighter.app/) browser extension |
+| Tool | Version / requirement |
+|---|---|
+| Node.js | 22 (matches the repository CI workflows) |
+| npm | Version bundled with Node.js; use the committed lockfiles |
+| MongoDB | Local instance or MongoDB Atlas connection |
+| Rust + Cargo | Required only to build and test the Soroban contract |
+| Stellar CLI | Required only for deliberate testnet contract operations |
+| Freighter | Optional wallet extension; live escrow signing is currently disabled in the frontend |
 
-### 1 — Clone & Install
+### 1 — Clone and install
 
 ```bash
 git clone https://github.com/omjoshi-2307/SureD.git
-cd suredeposit
+cd SureD
 
-# Frontend dependencies
-cd frontend && npm install && cd ..
-
-# Backend dependencies
-cd backend && npm install && cd ..
+cd backend
+npm ci
+cd ../frontend
+npm ci
+cd ..
 ```
 
-### 2 — Build & Deploy the Smart Contract
+### 2 — Configure local environment
+
+Copy the example files and fill in local values:
 
 ```bash
-cd contracts/suredeposit
+# Windows PowerShell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
 
-# Add the WASM target & build
-rustup target add wasm32v1-none
-stellar contract build
+# macOS / Linux
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
 
-# Run the test suite first — always
+At minimum, configure the backend values:
+
+- `MONGO_URI`: reachable MongoDB connection string.
+- `JWT_SECRET`: a new random secret with at least 32 characters.
+- `CORS_ALLOWED_ORIGINS`: in production, the exact frontend origin(s), comma-separated. Local development origins are added automatically when `NODE_ENV` is not `production`.
+- `GOOGLE_CLIENT_ID`: required to use Google sign-in.
+- `TRUST_PROXY_HOPS`: leave unset locally; in production set only the exact trusted proxy hop count when behind a known reverse proxy.
+
+Frontend values are public at build time. Set `VITE_API_URL` to the backend API base URL (the local example uses `http://127.0.0.1:5000/api`). Configure `VITE_GOOGLE_CLIENT_ID`, `VITE_CONTRACT_ID`, `VITE_SOROBAN_RPC`, and `VITE_NETWORK_PASSPHRASE` only for the corresponding integrations. **Never put secrets in `VITE_*` variables.**
+
+Do not copy production credentials into local files, commit `.env` files, or reuse credentials that were previously exposed in repository history.
+
+### 3 — Run the application locally
+
+Start the backend in one terminal:
+
+```bash
+cd backend
+npm run dev
+```
+
+Start the frontend in a second terminal:
+
+```bash
+cd frontend
+npm run dev
+```
+
+The backend waits for MongoDB before listening. Its health endpoint is `http://localhost:5000/health`; the Vite development server normally uses `http://localhost:5173`.
+
+### 4 — Run checks
+
+```bash
+# Backend security tests
+cd backend
+npm test
+
+# Frontend lint and production build
+cd ../frontend
+npm run lint
+npm run build
+
+# Soroban contract unit tests (requires Rust toolchain)
+cd ../contracts/suredeposit
 cargo test
-
-# Create + fund a testnet identity (one time)
-stellar keys generate deployer --network testnet --fund
-
-# Get the native XLM token contract address on testnet
-stellar contract id asset --asset native --network testnet
-
-# Deploy — pass the token address to the constructor
-stellar contract deploy \
-  --wasm target/wasm32v1-none/release/suredeposit.wasm \
-  --source deployer \
-  --network testnet \
-  -- \
-  --token <NATIVE_XLM_SAC_ADDRESS>
 ```
 
-> Copy the printed contract ID (`C...`) — you will need it in the next step.
+GitHub Actions also runs the backend security checks and frontend quality checks for the configured pull-request and main-branch paths.
 
-### 3 — Environment Variables
+### Important feature limitations
 
-<details open>
-<summary><b><code>frontend/.env</code></b></summary>
+A successful local build does not mean the complete escrow workflow is enabled. Email/password registration and password recovery are intentionally unavailable; wallet ownership verification is not implemented; escrow write API routes fail closed; and frontend live escrow signing is disabled. Do not bypass these restrictions or use real funds. The backend Soroban verification and end-to-end reconciliation work must be implemented and tested before escrow writes can be restored.
 
-```env
-VITE_CONTRACT_ID=C...                                        # From step 2
-VITE_SOROBAN_RPC=https://soroban-testnet.stellar.org
-VITE_NETWORK_PASSPHRASE="Test SDF Network ; September 2015"
-VITE_GOOGLE_CLIENT_ID=<your-google-oauth-client-id>
-```
-
-</details>
-
-<details>
-<summary><b><code>backend/.env</code></b></summary>
-
-```env
-PORT=5000
-MONGO_URI=mongodb://localhost:27017/suredeposit
-JWT_SECRET=<generate-a-long-random-string>
-GOOGLE_CLIENT_ID=<same-as-frontend>
-```
-
-</details>
-
-> [!WARNING]
-> Never commit `.env` files. Both are already covered by `.gitignore` — keep it that way.
-
-### 4 — Run Locally
-
-```bash
-# Terminal 1 — Backend API
-cd backend && npm run dev        # → http://localhost:5000
-
-# Terminal 2 — Frontend
-cd frontend && npm run dev       # → http://localhost:5173
-```
-
-### 5 — Fund Test Wallets
-
-Create **two** Freighter accounts (student + landlord) and fund each on testnet:
-
-```
-https://friendbot.stellar.org/?addr=G...YOUR_PUBLIC_KEY
-```
-
-**You're live.** Register as a student, connect Freighter, and create your first escrow.
+For security requirements and deployment blockers, see [SECURITY.md](SECURITY.md). For the product's proposed V2 direction, see [Upcoming/README.md](Upcoming/README.md).
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
@@ -668,84 +664,69 @@ https://friendbot.stellar.org/?addr=G...YOUR_PUBLIC_KEY
 
 ## Roadmap
 
-```mermaid
-timeline
-    title SureDeposit Journey
-    section Foundation — done
-        Contract v1 : initialize · deposit · confirm · release : Unit tests + snapshots
-        Testnet : First deployment : Freighter integration
-    section Product — done
-        Dashboards : Student + Landlord flows : Google Sign-In : Transaction history
-        Real custody : Token transfers (XLM) : refund() path
-    section Now
-        Hardening : E2E testnet verification : Deployment polish
-    section Next
-        Dispute resolution : Arbitration & timeouts
-        Mainnet : Audit → Launch
-```
+The repository contains a working codebase and contract implementation, but the application security hardening has intentionally disabled operations that cannot yet be verified end to end.
 
-### Completed
+### Implemented in the repository
 
-- [x] Soroban smart contract — full escrow state machine
-- [x] Unit tests with mock auths and test snapshots
-- [x] Stellar Testnet deployment
-- [x] Freighter wallet integration (connect · sign · submit)
-- [x] Escrow creation, deposit and dual-confirmation flow
-- [x] On-chain release flow (end-to-end)
-- [x] Student dashboard — create, track and manage deposits
-- [x] Landlord dashboard — incoming escrows, confirm and release
-- [x] JWT auth + Google Sign-In with role selection
-- [x] Transaction history for both roles
-- [x] Production CORS and deployment preparation
+- [x] Soroban V1 contract entry points for initialize, get, deposit, confirm, release, and refund.
+- [x] Contract-level authorization and escrow state checks.
+- [x] Soroban unit tests covering creation, multiple escrows, deposit, confirmation, release, refund, and invalid operations.
+- [x] React 19 / TypeScript frontend and Node.js / Express backend.
+- [x] Google ID-token verification and short-lived JWT authentication.
+- [x] Participant-scoped escrow and transaction-history read authorization.
+- [x] Backend security hardening, request limits, CORS allowlisting, security headers, and generic error handling.
+- [x] Backend security-test CI and frontend lint/build CI.
 
-### In Progress
+### Intentionally disabled pending implementation
 
-- [ ] Real XLM custody — token `transfer` inside `deposit` / `release`
-- [ ] `refund()` — on-chain path returning funds to the student
-- [ ] Chain ↔ DB consistency for cancellations
+- [ ] Email/password registration — requires email verification delivery, hashed one-time tokens, expiry, resend throttling, and confirmation tests.
+- [ ] Password recovery — requires secure delivery and one-time reset tokens.
+- [ ] Wallet-dependent access — requires nonce-based wallet signature verification and replay protection.
+- [ ] Escrow create/fund/confirm/release/cancel/refund API writes — require independent backend Soroban transaction and resulting-state verification.
+- [ ] Frontend live escrow signing — remains disabled until the API and chain can be reconciled safely.
 
-### Planned
+### Remaining engineering and release work
 
-- [ ] Real-time notifications (escrow events → email / push)
-- [ ] Dispute resolution — arbitration with evidence and timeouts
-- [ ] Auto-release deadlines (landlord inactivity protection)
-- [ ] Property manager multi-unit dashboards
-- [ ] Mobile app (React Native)
-- [ ] USDC support for stable-value deposits
-- [ ] Independent security audit
-- [ ] **Stellar Mainnet launch**
+- [ ] Complete API integration and end-to-end tests for authentication, wallet verification, participant isolation, and escrow transitions.
+- [ ] Add dedicated smart-contract security testing and independent review.
+- [ ] Rotate credentials that were previously present in tracked environment files.
+- [ ] Coordinate Git history cleanup to remove historical secret values.
+- [ ] Configure production environment variables and deployment trust boundaries.
+- [ ] Complete a security review before considering any mainnet release.
+- [ ] Design and implement the proposed multi-tenant V2 model only after its approval, accounting, contract, and exit rules are specified.
+
+V2 shared escrow, per-tenant contributions, replacement-first tenant exits, and flexible settlement are product direction documented in [Upcoming/README.md](Upcoming/README.md), not claims about currently shipped functionality.
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
 ## Testing
 
-### Contract Unit Tests
-
-The contract ships with deterministic Rust tests using Soroban's `testutils` — mock authorization, generated addresses, and a real test token:
+Run the checks from the relevant project directory:
 
 ```bash
-cd contracts/suredeposit
+# Backend security tests
+cd backend
+npm ci
+npm test
+
+# Frontend lint and production build
+cd ../frontend
+npm ci
+npm run lint
+npm run build
+
+# Soroban contract unit tests
+cd ../contracts/suredeposit
 cargo test
 ```
 
-```
-running 2 tests
-test test::test_initialize_and_get_escrow ... ok
-test test::test_multiple_escrows ... ok
+The contract tests use Soroban test utilities and a test Stellar Asset Contract. They exercise contract-level behavior; they are not a substitute for live-network integration tests or an independent contract audit.
 
-test result: ok. 2 passed; 0 failed
-```
+GitHub Actions currently provides:
+- **Backend Security Checks:** dependency installation, JavaScript syntax checks, and backend tests.
+- **Frontend Quality Checks:** dependency installation, ESLint, and a production Vite build.
 
-| Layer | Method | What It Proves |
-|---|---|---|
-| **Unit** | `cargo test` + `mock_all_auths` | State machine correctness, error paths, ID uniqueness |
-| **Snapshots** | `test_snapshots/` JSON | Storage layout is stable across changes |
-| **Deployment** | `stellar contract invoke` on testnet | Real network behavior — auth, fees, footprints |
-| **Manual E2E** | Two Freighter wallets | Full lifecycle: create → fund → confirm ×2 → release / refund |
-| **Explorer** | [stellar.expert](https://stellar.expert/explorer/testnet) | Independent, third-party verification of every balance change |
-
-> [!TIP]
-> **The ultimate test** is one no mock can fake: watch the student's XLM balance drop on deposit and the landlord's rise on release — on a public block explorer neither party controls.
+The CI workflows do not currently run the Rust contract suite or full API-to-blockchain end-to-end tests. Those remain release-readiness work. A passing CI run is not a security certification.
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
