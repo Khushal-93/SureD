@@ -259,11 +259,11 @@ body {
 /* ─── Dark landing tokens ────────────────────────────────────────── */
 :root {
   --dl-bg:            #0B0A10;
-  --dl-violet:        #7C5CFF;
-  --dl-violet-soft:   #A78BFA;
-  --dl-violet-hi:     #E0D7FF;
-  --dl-violet-hover:  #6847E6;
-  --dl-glow:          rgba(124, 92, 255, 0.25);
+  --dl-orange:        #E8734A;
+  --dl-orange-soft:   #F0956B;
+  --dl-orange-hi:     #FFF0EA;
+  --dl-orange-hover:  #D65F37;
+  --dl-glow:          rgba(232, 115, 74, 0.10);
   --dl-text-body:     rgba(255, 255, 255, 0.64);
   --dl-text-dim:      rgba(255, 255, 255, 0.5);
   --dl-border:        rgba(255, 255, 255, 0.09);
@@ -363,13 +363,13 @@ body:has(section#hero.dl-canvas) {
   font-feature-settings: 'liga' 0;
 }
 
-/* Primary violet glow button */
+/* Primary orange glow button */
 .btn-glow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #7C5CFF;
+  background: #E8734A;
   color: #fff;
   font-family: var(--dl-font-body);
   font-weight: 600;
@@ -377,18 +377,18 @@ body:has(section#hero.dl-canvas) {
   border-radius: 999px;
   cursor: pointer;
   text-decoration: none;
-  box-shadow: 0 0 24px rgba(124, 92, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 24px rgba(232, 115, 74, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.25s ease, background 0.25s ease;
 }
 .btn-glow:hover {
-  background: #6847E6;
+  background: #D65F37;
   transform: translateY(-2px);
-  box-shadow: 0 0 44px rgba(124, 92, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 44px rgba(232, 115, 74, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .btn-glow:active { transform: translateY(0); }
 .btn-glow:focus-visible {
-  outline: 2px solid #E0D7FF;
+  outline: 2px solid #FFF0EA;
   outline-offset: 3px;
 }
 
@@ -418,7 +418,7 @@ body:has(section#hero.dl-canvas) {
   transform: translateY(-1px);
 }
 .btn-glass:focus-visible {
-  outline: 2px solid #E0D7FF;
+  outline: 2px solid #FFF0EA;
   outline-offset: 3px;
 }
 
@@ -453,7 +453,7 @@ body:has(section#hero.dl-canvas) {
   left: 0;
   width: 40%;
   background: linear-gradient(105deg, transparent 0%,
-              rgba(224, 215, 255, 0.22) 50%, transparent 100%);
+              rgba(255, 240, 234, 0.10) 50%, transparent 100%);
   transform: translateX(-150%) skewX(-18deg);
   animation: pillShimmer 6s ease-in-out 1.5s infinite;
   pointer-events: none;
@@ -482,12 +482,12 @@ body:has(section#hero.dl-canvas) {
 .dl-horizon-left {
   left: 0;
   background: linear-gradient(90deg, rgba(255,255,255,0.85) 0%,
-              rgba(124,92,255,0.6) 35%, transparent 100%);
+              rgba(232,115,74,0.18) 35%, transparent 100%);
 }
 .dl-horizon-right {
   right: 0;
   background: linear-gradient(270deg, rgba(255,255,255,0.85) 0%,
-              rgba(124,92,255,0.6) 35%, transparent 100%);
+              rgba(232,115,74,0.18) 35%, transparent 100%);
 }
 
 /* Edge vignette to pure black over the whole landing */
@@ -499,7 +499,7 @@ body:has(section#hero.dl-canvas) {
   pointer-events: none;
 }
 
-/* Violet underline draw for links */
+/* Orange underline draw for links */
 .dl-link {
   position: relative;
   color: rgba(255, 255, 255, 0.6);
@@ -513,7 +513,7 @@ body:has(section#hero.dl-canvas) {
   bottom: -3px;
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, #7C5CFF, #A78BFA);
+  background: linear-gradient(90deg, #E8734A, #F0956B);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -528,7 +528,7 @@ body:has(section#hero.dl-canvas) {
   margin: 10px auto 0;
   width: 56px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #7C5CFF, #A78BFA);
+  background: linear-gradient(90deg, #E8734A, #F0956B);
   box-shadow: 0 0 12px rgba(124, 92, 255, 0.7);
   transform: scaleX(0);
   transform-origin: left;
