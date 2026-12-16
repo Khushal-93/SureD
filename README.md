@@ -1,14 +1,14 @@
-<!-- SureD README: purple visual system. Keep implementation claims aligned with SECURITY.md and Upcoming/README.md. -->
+<!-- SureD README: monochrome visual system. Keep implementation claims aligned with SECURITY.md and Upcoming/README.md. -->
 
 <div align="center">
 
 <img src="docs/assets/sured-hero.svg" width="100%" alt="SureD — transparent rental deposit escrow" />
 
 <p>
-  <a href="https://github.com/Khushal-93/SureD"><img src="https://img.shields.io/badge/Original%20Repository-Khushal--93%2FSureD-6D28D9?style=flat-square&logo=github&logoColor=white" alt="Original repository" /></a>
+  <a href="https://github.com/Khushal-93/SureD"><img src="https://img.shields.io/badge/Original%20Repository-Khushal--93%2FSureD-555B63?style=flat-square&logo=github&logoColor=white" alt="Original repository" /></a>
   <a href="https://github.com/Khushal-93/SureD/actions/workflows/backend-security.yml"><img src="https://github.com/Khushal-93/SureD/actions/workflows/backend-security.yml/badge.svg" alt="Backend CI" /></a>
   <a href="https://github.com/Khushal-93/SureD/actions/workflows/frontend-quality.yml"><img src="https://github.com/Khushal-93/SureD/actions/workflows/frontend-quality.yml/badge.svg" alt="Frontend CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-A78BFA?style=flat-square" alt="MIT License" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-A3A6AD?style=flat-square" alt="MIT License" /></a>
 </p>
 
 **Transparent. Accountable. Programmable.**
@@ -21,7 +21,7 @@
 
 ---
 
-## 🟣 The idea
+## The idea
 
 A rental security deposit should be clear to everyone involved. SureD explores a **Soroban smart-contract escrow model on the Stellar network** to represent deposit terms and enforce defined fund-release rules.
 
@@ -29,7 +29,7 @@ The first product model focuses on one tenant and one landlord. The proposed evo
 
 SureD is a software project, not legal advice or a replacement for a rental agreement. A smart contract cannot independently assess property condition, determine the legal validity of deductions, or resolve a dispute.
 
-## ✦ The product at a glance
+## Product overview
 
 <table>
 <tr>
@@ -74,7 +74,7 @@ A React application, API, database, and Soroban contract layer.
 </tr>
 </table>
 
-## 🔄 How it works
+## How it works
 
 ### V1 — individual rental deposit
 
@@ -103,7 +103,7 @@ V2 is a **product and technical proposal, not implemented functionality**. Explo
 
 <img src="docs/assets/v1-v2-evolution.svg" width="100%" alt="SureD product evolution from one-to-one V1 escrow to proposed shared V2 escrow" />
 
-## 🏗️ Architecture
+## Architecture
 
 <img src="docs/assets/architecture.svg" width="100%" alt="SureD application architecture and pending independent Soroban verification boundary" />
 
@@ -111,7 +111,7 @@ The backend must independently verify the configured Stellar network, transactio
 
 Until that verification path is implemented and tested, escrow write routes remain fail-closed with HTTP 503 `CHAIN_VERIFICATION_REQUIRED`.
 
-## 🛠️ Technology
+## Technology
 
 <img src="docs/assets/technology-stack.svg" width="100%" alt="SureD technology stack: React, TypeScript, Vite, Tailwind, Node, Express, MongoDB, Rust, Soroban and Stellar" />
 
@@ -125,7 +125,7 @@ Until that verification path is implemented and tested, escrow write routes rema
 | Wallet integration | Freighter, Stellar SDK |
 | Quality | Node.js tests, ESLint, Vite build, Soroban contract tests |
 
-## 🧭 Implementation status
+## Implementation status
 
 | Component | Current state |
 |---|---|
@@ -142,7 +142,7 @@ Until that verification path is implemented and tested, escrow write routes rema
 
 The repository includes security controls such as short-lived JWT validation, database-backed account and role checks, participant-scoped reads, explicit CORS allowlisting, request-size limits, security headers, authentication rate limiting, and regression tests. These controls are not an independent security audit or production certification. Review [SECURITY.md](SECURITY.md) for the complete baseline, limitations, and release requirements.
 
-## 🚀 Run locally
+## Run locally
 
 ### Prerequisites
 
@@ -235,7 +235,7 @@ cargo test
 
 CI runs backend security checks and frontend lint/build checks. These workflows are not full API-to-blockchain end-to-end tests.
 
-## 🗂️ Repository structure
+## Repository structure
 
 ```text
 SureD/
@@ -246,12 +246,12 @@ SureD/
 ├── Upcoming/
 │   └── README.md             # Proposed SureD V2 direction
 ├── docs/
-│   └── assets/               # Custom purple README illustrations (SVG)
+│   └── assets/               # Custom monochrome README illustrations (SVG)
 ├── SECURITY.md               # Security baseline and release requirements
 └── README.md
 ```
 
-## 🗺️ Roadmap
+## Roadmap
 
 ### V1 engineering priorities
 
@@ -272,7 +272,7 @@ SureD/
 
 Track the proposed V2 evolution in [Upcoming/README.md](Upcoming/README.md).
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome.
 
@@ -284,11 +284,19 @@ Contributions are welcome.
 
 Use [GitHub Issues](https://github.com/Khushal-93/SureD/issues) for bugs and feature discussions. Report security-sensitive issues privately to the maintainers.
 
-## 📄 License
+## License
 
 Released under the [MIT License](LICENSE).
 
-## ✍️ Authors
+## Community contributors
+
+The gallery below is refreshed automatically from GitHub's contributor data for this repository. GitHub IDs link directly to each contributor's profile; contribution counts reflect GitHub's contributor statistics.
+
+<!-- CONTRIBUTORS:START -->
+_The contributor gallery will be populated by the repository workflow._
+<!-- CONTRIBUTORS:END -->
+
+## Project authors & original contributors
 
 The contributors below are identified from the commit history of the original [Khushal-93/SureD](https://github.com/Khushal-93/SureD) repository. Roles summarize the work visible in their commits.
 
@@ -325,7 +333,7 @@ The contributors below are identified from the commit history of the original [K
 
 </div>
 
-## ⭐ Star History
+## Star History
 
 <div align="center">
 
@@ -333,17 +341,17 @@ The contributors below are identified from the commit history of the original [K
 
 </div>
 
-## 🙏 Acknowledgements
+## Acknowledgements
 
 <div align="center">
 
-<a href="https://stellar.org/"><img src="https://img.shields.io/badge/Stellar-7C3AED?style=for-the-badge&logo=stellar&logoColor=white" alt="Stellar"/></a>
-<a href="https://soroban.stellar.org/"><img src="https://img.shields.io/badge/Soroban-4C1D95?style=for-the-badge&logo=stellar&logoColor=white" alt="Soroban"/></a>
-<a href="https://www.freighter.app/"><img src="https://img.shields.io/badge/Freighter-8B5CF6?style=for-the-badge&logo=bitcoin&logoColor=white" alt="Freighter"/></a>
-<a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-6D28D9?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"/></a>
-<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-7C3AED?style=for-the-badge&logo=react&logoColor=white" alt="React"/></a>
-<a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-8B5CF6?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/></a>
-<a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-6D28D9?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS"/></a>
+<a href="https://stellar.org/"><img src="https://img.shields.io/badge/Stellar-555B63?style=for-the-badge&logo=stellar&logoColor=white" alt="Stellar"/></a>
+<a href="https://soroban.stellar.org/"><img src="https://img.shields.io/badge/Soroban-34383D?style=for-the-badge&logo=stellar&logoColor=white" alt="Soroban"/></a>
+<a href="https://www.freighter.app/"><img src="https://img.shields.io/badge/Freighter-737980?style=for-the-badge&logo=bitcoin&logoColor=white" alt="Freighter"/></a>
+<a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-555B63?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"/></a>
+<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-555B63?style=for-the-badge&logo=react&logoColor=white" alt="React"/></a>
+<a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-737980?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/></a>
+<a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-555B63?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS"/></a>
 
 </div>
 
