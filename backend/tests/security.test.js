@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const User = require("../models/User");
 const authMiddleware = require("../middleware/authMiddleware");
 const requireChainVerification = require("../middleware/requireChainVerification");
+const authController = require("../controllers/authController");
 
 function mockResponse() {
   return {
@@ -24,6 +25,22 @@ describe("SureD security hardening", () => {
   test("email verification and wallet verification default to false", () => {
     assert.equal(User.schema.path("emailVerified").options.default, false);
     assert.equal(User.schema.path("walletVerified").options.default, false);
+  });
+
+  test("email registration fails closed until email verification is implemented", async () => {
+    const req = { body: { name: "Test User", email: "test@example.com", password: "LongEnoughPassword123", role: "student" } };
+    const res = mockResponse();
+    await authController.register(req, res);
+    assert.equal(res.statusCode, 503);
+    assert.equal(res.body.code, "EMAIL_VERIFICATION_UNAVAILABLE");
+    assert.equal(res.body.token, undefined);
+  });
+
+  test("registration enforces the backend password minimum before failing closed", async () => {
+    const req = { body: { name: "Test User", email: "test@example.com", password: "short", role: "student" } };
+    const res = mockResponse();
+    await authController.register(req, res);
+    assert.equal(res.statusCode, 400);
   });
 
   test("escrow writes fail closed until server-side chain verification exists", () => {
