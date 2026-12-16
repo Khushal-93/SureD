@@ -28,7 +28,7 @@
 [![Stars](https://img.shields.io/github/stars/omjoshi-2307/SureD?style=for-the-badge&logo=github&color=8B5CF6&labelColor=0D1117)](https://github.com/omjoshi-2307/SureD/stargazers)
 [![Forks](https://img.shields.io/github/forks/Khushal-93/SureD?style=for-the-badge&logo=github&color=6366F1&labelColor=0D1117)](https://github.com/Khushal-93/SureD/network/members)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge&labelColor=0D1117)](LICENSE)
-[![Build](https://img.shields.io/badge/Build-Passing-22C55E?style=for-the-badge&logo=githubactions&logoColor=white&labelColor=0D1117)](#testing)
+[![Backend CI](https://github.com/omjoshi-2307/SureD/actions/workflows/backend-security.yml/badge.svg)](https://github.com/omjoshi-2307/SureD/actions/workflows/backend-security.yml) [![Frontend CI](https://github.com/omjoshi-2307/SureD/actions/workflows/frontend-quality.yml/badge.svg)](https://github.com/omjoshi-2307/SureD/actions/workflows/frontend-quality.yml)
 
 [![Rust](https://img.shields.io/badge/Rust-Soroban_SDK_26-DEA584?style=for-the-badge&logo=rust&logoColor=white&labelColor=0D1117)](https://www.rust-lang.org/)
 [![Stellar](https://img.shields.io/badge/Stellar-Testnet-7C3AED?style=for-the-badge&logo=stellar&logoColor=white&labelColor=0D1117)](https://stellar.org)
@@ -267,7 +267,7 @@ flowchart TD
 ```
 
 > [!TIP]
-> Every step above produces a **transaction hash** shown in the UI. Paste it into [stellar.expert](https://stellar.expert/explorer/testnet) — the entire financial history of your escrow is publicly auditable, forever.
+> When this workflow is enabled and a transaction has been independently verified, its hash can be checked on [stellar.expert](https://stellar.expert/explorer/testnet). **This workflow is currently disabled in the application** while server-side Soroban verification and chain/database reconciliation are unfinished.
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
@@ -376,7 +376,7 @@ Events make every escrow independently indexable by explorers and off-chain serv
 ### Security Model
 
 > [!IMPORTANT]
-The Soroban contract uses `require_auth()`, participant checks, and state-transition validation for on-chain calls. The application API adds a separate security boundary:
+> The Soroban contract uses `require_auth()`, participant checks, and state-transition validation for on-chain calls. The application API adds a separate security boundary:
 >
 > - JWT authentication uses HS256, issuer/audience claims, a 15-minute expiry, and a fresh database role/account lookup.
 > - Public registration is restricted to student/landlord roles; email/password registration is currently unavailable until email verification exists. Verified Google sign-in is supported.
