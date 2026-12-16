@@ -47,6 +47,12 @@ const RPC_URL: string =
 const NETWORK_PASSPHRASE: string =
   import.meta.env.VITE_NETWORK_PASSPHRASE ?? Networks.TESTNET;
 
+// Explicit opt-in only after server-side Soroban verification is deployed.
+// This remains false by default so the browser cannot create orphaned on-chain
+// escrows while the API correctly rejects unverified state mutations.
+const LIVE_ESCROW_MUTATIONS_ENABLED =
+  import.meta.env.VITE_ENABLE_LIVE_ESCROW_MUTATIONS === "true";
+
 /* ── Types ───────────────────────────────────────────────────────── */
 export interface CreateEscrowParams {
   /** Landlord's Stellar public key (G…) */
@@ -98,7 +104,9 @@ function xlmToStroops(xlm: number): bigint {
 export async function createEscrow(
   params: CreateEscrowParams
 ): Promise<CreateEscrowResult> {
-  throw new Error("Live escrow operations are temporarily disabled until the backend independently verifies Soroban transactions.");
+  if (!LIVE_ESCROW_MUTATIONS_ENABLED) {
+    throw new Error("Live escrow operations are temporarily disabled until the backend independently verifies Soroban transactions.");
+  }
 
 
   const { landlordAddress, amountXlm } = params;
