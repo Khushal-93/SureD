@@ -8,8 +8,8 @@ const { createHistoryRecord } = require("./historyController");
 // on THIS specific escrow, we have to look up their saved walletAddress and
 // compare it to the escrow's studentWallet / landlordWallet.
 async function getRequesterWallet(userId) {
-  const user = await User.findById(userId).select("walletAddress role");
-  return user ? user.walletAddress : null;
+  const user = await User.findById(userId).select("walletAddress walletVerified role");
+  return user && user.walletVerified === true ? user.walletAddress : null;
 }
 
 function walletsMatch(a, b) {
@@ -109,7 +109,6 @@ exports.createEscrow = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server Error",
-      error: error.message,
     });
   }
 };
@@ -135,6 +134,19 @@ exports.getEscrowById = async (req, res) => {
       });
     }
 
+    if (req.user.role !== "admin") {
+      const requesterWallet = await getRequesterWallet(req.user.id);
+      if (
+        !walletsMatch(requesterWallet, escrow.studentWallet) &&
+        !walletsMatch(requesterWallet, escrow.landlordWallet)
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "You are not authorized to view this escrow.",
+        });
+      }
+    }
+
     res.status(200).json({
       success: true,
       escrow,
@@ -144,7 +156,6 @@ exports.getEscrowById = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server Error",
-      error: error.message,
     });
   }
 };
@@ -184,7 +195,6 @@ exports.getEscrowsByStudent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server Error",
-      error: error.message,
     });
   }
 };
@@ -194,7 +204,6 @@ exports.getEscrowsByLandlord = async (req, res) => {
   try {
     const { wallet } = req.params;
 
-    console.log("Requested landlord wallet:", wallet);
 
     if (!wallet) {
       return res.status(400).json({
@@ -217,7 +226,6 @@ exports.getEscrowsByLandlord = async (req, res) => {
     const walletRegex = new RegExp("^" + wallet.trim() + "$", "i");
     const escrows = await Escrow.find({ landlordWallet: walletRegex });
 
-    console.log("Escrows found:", escrows.length);
 
     res.status(200).json({
       success: true,
@@ -228,7 +236,6 @@ exports.getEscrowsByLandlord = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server Error",
-      error: error.message,
     });
   }
 };
@@ -320,7 +327,6 @@ exports.fundEscrow = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server Error",
-      error: error.message,
     });
   }
 };
@@ -454,7 +460,6 @@ exports.confirmEscrow = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server Error",
-      error: error.message,
     });
   }
 };
@@ -553,7 +558,6 @@ exports.releaseEscrow = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server Error",
-      error: error.message,
     });
   }
 };
@@ -652,7 +656,6 @@ exports.refundEscrow = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Server Error",
-      error: error.message,
     });
   }
 };
@@ -751,7 +754,6 @@ exports.cancelEscrow = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server Error",
-      error: error.message,
     });
   }
 };

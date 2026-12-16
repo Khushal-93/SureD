@@ -1,49 +1,46 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
+  const authHeader = req.get("Authorization") || "";
+  const match = authHeader.match(/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
+
+  if (!match) {
+    return res.status(401).json({ success: false, message: "A valid Bearer token is required." });
+  }
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    return res.status(503).json({ success: false, message: "Authentication is temporarily unavailable." });
+  }
+
   try {
-    // Get token from header
-    const authHeader = req.header("Authorization");
+    const decoded = jwt.verify(match[1], process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+      issuer: "sured-api",
+      audience: "sured-client",
+      clockTolerance: 5,
+    });
 
-    if (!authHeader) {
-      return res.status(401).json({
-        success: false,
-        message: "Access denied. No token provided.",
-      });
+    if (!decoded || typeof decoded.id !== "string") {
+      return res.status(401).json({ success: false, message: "Invalid authentication token." });
     }
 
-    // Remove "Bearer " from token
-    const token = authHeader.startsWith("Bearer ")
-      ? authHeader.slice(7)
-      : authHeader;
-
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is not configured.");
+    // Re-check the account on every authenticated request so deleted users or
+    // changed roles cannot continue using stale JWT claims.
+    const user = await User.findById(decoded.id).select("_id role provider emailVerified");
+    if (!user || !["student", "landlord", "admin"].includes(user.role) || (user.provider === "email" && user.emailVerified !== true)) {
+      return res.status(401).json({ success: false, message: "Account is no longer available." });
     }
 
-    // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    // Attach user info to request
-    req.user = decoded;
-
-    next();
+    req.user = { id: String(user._id), role: user.role };
+    return next();
   } catch (error) {
     if (error.name === "TokenExpiredError") {
-      return res.status(401).json({
-        success: false,
-        message: "Token expired. Please log in again.",
-      });
+      return res.status(401).json({ success: false, message: "Token expired. Please log in again." });
     }
-
-    if (error.name === "JsonWebTokenError") {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid authentication token.",
-      });
+    if (error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
+      return res.status(401).json({ success: false, message: "Invalid authentication token." });
     }
-
-    next(error);
+    return next(error);
   }
 };
 

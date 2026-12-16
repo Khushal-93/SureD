@@ -157,7 +157,7 @@ const Register: React.FC<RegisterProps> = ({ onBack, onSignIn, onRegister }) => 
     if (!firstName.trim()) { setError('Please enter your first name.'); return; }
     if (!lastName.trim()) { setError('Please enter your last name.'); return; }
     if (!email.trim()) { setError('Please enter your email address.'); return; }
-    if (password.length < 8) { setError('Password must be at least 8 characters.'); return; }
+    if (password.length < 12 || new TextEncoder().encode(password).length > 72) { setError('Password must be at least 12 characters and no more than 72 UTF-8 bytes.'); return; }
     if (password !== confirm) { setError('Passwords do not match.'); return; }
     if (!agreed) { setError('Please agree to the Terms of Service and Privacy Policy.'); return; }
 
@@ -190,7 +190,7 @@ const Register: React.FC<RegisterProps> = ({ onBack, onSignIn, onRegister }) => 
   /* ── Password strength ── */
   const strength = (() => {
     let s = 0;
-    if (password.length >= 8) s++;
+    if (password.length >= 12) s++;
     if (/[A-Z]/.test(password)) s++;
     if (/[0-9]/.test(password)) s++;
     if (/[^A-Za-z0-9]/.test(password)) s++;

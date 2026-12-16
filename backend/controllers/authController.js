@@ -3,79 +3,79 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
 
-// Register User
-exports.register = async (req, res) => {
-  try {
-    const { name, email, password, role } = req.body;
+const ALLOWED_ROLES = ["student", "landlord"];
+const PASSWORD_MIN_LENGTH = 12;
+const PASSWORD_MAX_BYTES = 72;
 
-    // Check if user already exists
-    let user = await User.findOne({ email: email.trim().toLowerCase() });
+function normalizeEmail(value) {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
 
-    if (user) {
-      return res.status(400).json({
-        success: false,
-        message: "User already exists",
-      });
-    }
+function validEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
+}
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create new user
-    user = new User({
-      name,
-      email: email.trim().toLowerCase(),
-      password: hashedPassword,
-      role: role || "student",
-    });
-
-    await user.save();
-
-    // Generate JWT Token so user logs in directly upon registration
-    const token = jwt.sign(
-      {
-        id: user._id,
-        role: user.role,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
-    );
-
-    res.status(201).json({
-      success: true,
-      message: "Registration Successful",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        walletAddress: user.walletAddress || "",
-      },
-    });
-  } catch (err) {
-    res.status(500).json({
-      success: false,
-      error: err.message,
-    });
+function issueToken(user) {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error("Authentication configuration is unavailable.");
   }
+  return jwt.sign(
+    { id: String(user._id), role: user.role },
+    secret,
+    { algorithm: "HS256", expiresIn: "15m", issuer: "sured-api", audience: "sured-client" }
+  );
+}
+
+function publicUser(user) {
+  return {
+    id: String(user._id),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    walletAddress: user.walletAddress || "",
+    provider: user.provider,
+  };
+}
+
+// Public registration can create tenant/landlord accounts only.
+// Administrative accounts must be provisioned out-of-band.
+exports.register = async (req, res) => {
+  const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+  const email = normalizeEmail(req.body.email);
+  const password = req.body.password;
+  const role = req.body.role || "student";
+
+  if (!name || name.length > 100 || !validEmail(email)) {
+    return res.status(400).json({ success: false, message: "Please provide a valid name and email address." });
+  }
+  if (!ALLOWED_ROLES.includes(role)) {
+    return res.status(400).json({ success: false, message: "Invalid account role." });
+  }
+  if (typeof password !== "string" || password.length < PASSWORD_MIN_LENGTH || Buffer.byteLength(password, "utf8") > PASSWORD_MAX_BYTES) {
+    return res.status(400).json({ success: false, message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters and no more than 72 UTF-8 bytes.` });
+  }
+
+  // Fail closed: there is currently no email verification delivery/consumption
+  // flow. Creating an unverified account and returning a JWT would be unsafe.
+  return res.status(503).json({
+    success: false,
+    code: "EMAIL_VERIFICATION_UNAVAILABLE",
+    message: "Email registration is temporarily unavailable. Use verified Google sign-in until email verification is configured.",
+  });
 };
 
-// Google Login
+// Google identity and profile fields are taken only from the verified ID token.
+// Client-supplied email/name/picture values are never trusted.
 exports.googleLogin = async (req, res) => {
   try {
-    const { credential, name, email, picture, role } = req.body;
+    const credential = req.body.credential;
+    const selectedRole = req.body.role;
 
-    if (!credential) {
-      return res.status(400).json({
-        success: false,
-        message: "Google credential is required.",
-      });
+    if (typeof credential !== "string" || !credential || !process.env.GOOGLE_CLIENT_ID) {
+      return res.status(400).json({ success: false, message: "A valid Google credential is required." });
     }
 
-    // Verify the Google credential
     const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
     let payload;
     try {
@@ -84,229 +84,100 @@ exports.googleLogin = async (req, res) => {
         audience: process.env.GOOGLE_CLIENT_ID,
       });
       payload = ticket.getPayload();
-    } catch (verifyErr) {
-      return res.status(401).json({
-        success: false,
-        message: "Google token verification failed.",
-        error: verifyErr.message,
-      });
+    } catch {
+      return res.status(401).json({ success: false, message: "Google authentication failed." });
     }
 
-    const verifiedEmail = payload.email;
-    const verifiedName = name || payload.name || "Google User";
-    const verifiedPicture = picture || payload.picture || "";
-
-    if (!verifiedEmail) {
-      return res.status(400).json({
-        success: false,
-        message: "Google account has no email address.",
-      });
+    if (!payload?.email || payload.email_verified !== true) {
+      return res.status(401).json({ success: false, message: "A verified Google email address is required." });
     }
 
-    // Check if user exists
-    let user = await User.findOne({ email: verifiedEmail });
+    const email = normalizeEmail(payload.email);
+    let user = await User.findOne({ email });
 
     if (user) {
-      // Existing user — log in
-      const token = jwt.sign(
-        { id: user._id, role: user.role },
-        process.env.JWT_SECRET,
-        { expiresIn: "7d" }
-      );
-
+      if (user.provider !== "google" && !user.emailVerified) {
+        return res.status(409).json({ success: false, message: "This email is already associated with another sign-in method." });
+      }
       return res.status(200).json({
         success: true,
-        message: "Google login successful",
-        token,
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          walletAddress: user.walletAddress || "",
-          provider: user.provider,
-        },
+        message: "Google login successful.",
+        token: issueToken(user),
+        user: publicUser(user),
       });
     }
 
-    // New user — needs role to proceed
-    if (!role) {
+    if (!ALLOWED_ROLES.includes(selectedRole)) {
       return res.status(200).json({
         success: true,
         isNewUser: true,
         needsRole: true,
-        email: verifiedEmail,
-        name: verifiedName,
-        picture: verifiedPicture,
+        email,
+        name: payload.name || "Google User",
+        picture: payload.picture || "",
       });
     }
 
-    // Create new user with the selected role
-    const newUser = await User.create({
-      name: verifiedName,
-      email: verifiedEmail,
+    user = await User.create({
+      name: (payload.name || "Google User").slice(0, 100),
+      email,
       password: "",
-      role,
+      role: selectedRole,
       provider: "google",
+      emailVerified: true,
+      profilePicture: payload.picture || "",
     });
 
-    const token = jwt.sign(
-      { id: newUser._id, role: newUser.role },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
-      message: "Google account created successfully",
-      token,
-      user: {
-        id: newUser._id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role,
-        walletAddress: newUser.walletAddress || "",
-        provider: newUser.provider,
-      },
+      message: "Google account created successfully.",
+      token: issueToken(user),
+      user: publicUser(user),
     });
   } catch (err) {
-    console.error("Google auth error:", err);
-    res.status(500).json({
-      success: false,
-      message: "Google authentication failed.",
-      error: err.message,
-    });
+    console.error("Google authentication failed:", err.name);
+    return res.status(500).json({ success: false, message: "Google authentication could not be completed." });
   }
 };
 
-// Login User
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required",
-      });
+    const email = normalizeEmail(req.body.email);
+    const password = req.body.password;
+
+    if (!validEmail(email) || typeof password !== "string" || !password || password.length > 1024) {
+      return res.status(401).json({ success: false, message: "Invalid email or password." });
     }
 
-    // Check if user exists (normalized lowercase)
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
-
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid Credentials",
-      });
+    const user = await User.findOne({ email }).select("+password");
+    if (!user || !user.password || !(await bcrypt.compare(password, user.password)) || user.emailVerified !== true) {
+      return res.status(401).json({ success: false, message: "Invalid email or password." });
     }
 
-    // Compare password
-    const isMatch = await bcrypt.compare(password, user.password);
-
-    if (!isMatch) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid Credentials",
-      });
-    }
-
-    // Generate JWT Token
-    const token = jwt.sign(
-      {
-        id: user._id,
-        role: user.role,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
-    );
-
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: "Login Successful",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        walletAddress: user.walletAddress,
-      },
+      message: "Login successful.",
+      token: issueToken(user),
+      user: publicUser(user),
     });
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      error: err.message,
-    });
+    console.error("Login failed:", err.name);
+    return res.status(500).json({ success: false, message: "Login could not be completed." });
   }
 };
 
-// Forgot Password - Generate 6-digit OTP
+// Password recovery is deliberately fail-closed until SureD has a configured,
+// verified email-delivery provider. Returning/logging an OTP is a credential leak.
 exports.forgotPassword = async (req, res) => {
-  try {
-    const { email } = req.body;
-    if (!email) {
-      return res.status(400).json({ success: false, message: "Email is required" });
-    }
-
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
-    if (!user) {
-      return res.status(404).json({ success: false, message: "No account found with this email" });
-    }
-
-    // Generate 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    user.resetPasswordOtp = otp;
-    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
-    await user.save();
-
-    console.log(`🔑 Password reset OTP for ${user.email}: ${otp}`);
-
-    res.status(200).json({
-      success: true,
-      message: "Password reset verification code generated successfully.",
-      otp: otp, // Included for development / testing convenience
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
-  }
+  return res.status(503).json({
+    success: false,
+    message: "Password recovery is temporarily unavailable. Please contact SureD support.",
+  });
 };
 
-// Reset Password - Verify OTP & update password
 exports.resetPassword = async (req, res) => {
-  try {
-    const { email, otp, newPassword } = req.body;
-    if (!email || !otp || !newPassword) {
-      return res.status(400).json({ success: false, message: "Email, OTP code, and new password are required" });
-    }
-
-    if (newPassword.length < 8) {
-      return res.status(400).json({ success: false, message: "Password must be at least 8 characters long" });
-    }
-
-    const user = await User.findOne({
-      email: email.trim().toLowerCase(),
-      resetPasswordOtp: otp.trim(),
-      resetPasswordExpires: { $gt: new Date() },
-    });
-
-    if (!user) {
-      return res.status(400).json({ success: false, message: "Invalid or expired reset verification code" });
-    }
-
-    // Hash new password
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-    user.password = hashedPassword;
-    user.resetPasswordOtp = "";
-    user.resetPasswordExpires = undefined;
-    await user.save();
-
-    res.status(200).json({
-      success: true,
-      message: "Password has been reset successfully. You can now log in with your new password.",
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
-  }
+  return res.status(503).json({
+    success: false,
+    message: "Password recovery is temporarily unavailable. Please contact SureD support.",
+  });
 };
