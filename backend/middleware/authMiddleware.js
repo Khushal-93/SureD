@@ -21,6 +21,8 @@ const authMiddleware = (req, res, next) => {
   try {
     const decoded = jwt.verify(match[1], process.env.JWT_SECRET, {
       algorithms: ["HS256"],
+      issuer: "sured-api",
+      audience: "sured-client",
       clockTolerance: 5,
     });
 
