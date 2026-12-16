@@ -683,11 +683,11 @@ export const ProfilePage: React.FC<Props> = ({ role }) => {
     setWalletLoading(true);
     setError('');
     try {
-      const address = await connectWallet();
+      const wallet = await connectWallet();
       const payload: WalletUpdatePayload = {
-        walletAddress: address,
+        walletAddress: wallet.address,
         isWalletConnected: true,
-        walletType: 'Freighter',
+        walletType: wallet.provider,
         network: 'Testnet',
       };
       const response = await syncWallet(payload);

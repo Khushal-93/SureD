@@ -121,10 +121,10 @@ const LandlordDashboard: React.FC = () => {
   const handleConnectWallet = async () => {
     try {
       setConnecting(true);
-      const address = await connectWallet();
-      await updateWallet(address);
-      setWalletAddress(address);
-      await loadData(address);
+      const wallet = await connectWallet();
+      await updateWallet(wallet.address);
+      setWalletAddress(wallet.address);
+      await loadData(wallet.address);
     } catch (err: any) {
       setError(err.message || 'Failed to connect wallet.');
     } finally {

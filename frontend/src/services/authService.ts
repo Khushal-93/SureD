@@ -36,6 +36,7 @@ export interface UserProfile {
   walletType?: string;
   network?: string;
   emailVerified?: boolean;
+  walletVerified?: boolean;
   kycStatus?: string;
   twoFactorEnabled?: boolean;
   lastLogin?: string;
