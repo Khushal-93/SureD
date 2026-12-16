@@ -45,7 +45,7 @@ jobs:
               "| Contributor |",
               "|:--|",
               ...rows
-            ].join("\n");
+            ].join(String.fromCharCode(10));
 
             const { data: file } = await github.rest.repos.getContent({
               owner,
@@ -69,7 +69,7 @@ jobs:
             }
 
             const updated = current.slice(0, startIndex + start.length)
-              + "\n\n" + gallery + "\n"
+              + String.fromCharCode(10, 10) + gallery + String.fromCharCode(10)
               + current.slice(endIndex);
 
             if (updated === current) {
