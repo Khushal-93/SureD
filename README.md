@@ -331,7 +331,13 @@ The contributors below are identified from the commit history of the original [K
 
 <div align="center">
 
-[![Star History Chart](https://api.star-history.com/svg?repos=Khushal-93/SureD&type=Date)](https://star-history.com/#Khushal-93/SureD&Date)
+<a href="https://star-history.com/#Khushal-93/SureD&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Khushal-93/SureD&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Khushal-93/SureD&type=Date" />
+    <img alt="Star History Chart for Khushal-93/SureD" src="https://api.star-history.com/svg?repos=Khushal-93/SureD&type=Date" />
+  </picture>
+</a>
 
 </div>
 
