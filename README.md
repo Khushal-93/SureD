@@ -293,7 +293,13 @@ Released under the [MIT License](LICENSE).
 The gallery below is refreshed automatically from GitHub's contributor data for this repository. GitHub IDs link directly to each contributor's profile; contribution counts reflect GitHub's contributor statistics.
 
 <!-- CONTRIBUTORS:START -->
-_The contributor gallery will be populated by the repository workflow._
+
+| Contributor | GitHub ID | Commits |
+|:--:|:--|--:|
+| <a href="https://github.com/Khushal-93"><img src="https://github.com/Khushal-93.png" width="48" height="48" alt="@Khushal-93" /></a> | [`@Khushal-93`](https://github.com/Khushal-93) | — |
+| <a href="https://github.com/omjoshi-2307"><img src="https://github.com/omjoshi-2307.png" width="48" height="48" alt="@omjoshi-2307" /></a> | [`@omjoshi-2307`](https://github.com/omjoshi-2307) | — |
+| <a href="https://github.com/Tushar15769"><img src="https://github.com/Tushar15769.png" width="48" height="48" alt="@Tushar15769" /></a> | [`@Tushar15769`](https://github.com/Tushar15769) | — |
+| <a href="https://github.com/pushkarshinde007"><img src="https://github.com/pushkarshinde007.png" width="48" height="48" alt="@pushkarshinde007" /></a> | [`@pushkarshinde007`](https://github.com/pushkarshinde007) | — |
 <!-- CONTRIBUTORS:END -->
 
 ## Project authors & original contributors
