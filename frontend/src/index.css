@@ -529,7 +529,7 @@ body:has(section#hero.dl-canvas) {
   width: 56px;
   border-radius: 2px;
   background: linear-gradient(90deg, #E8734A, #F0956B);
-  box-shadow: 0 0 12px rgba(124, 92, 255, 0.7);
+  box-shadow: 0 0 12px rgba(232, 115, 74, 0.16);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
@@ -545,7 +545,7 @@ body:has(section#hero.dl-canvas) {
 .dl-card-hover:hover {
   transform: translateY(-4px);
   border-color: rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 32px rgba(124, 92, 255, 0.12);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 32px rgba(232, 115, 74, 0.06);
 }
 
 /* Arrow nudge on "Read the contract →" */
