@@ -45,15 +45,21 @@ async function sendWalletHistory(req, res, expectedRole) {
   if (!pagination) return res.status(400).json({ success: false, message: "Invalid pagination or history filter." });
 
   const escrowField = req.user.role === "landlord" ? "landlordWallet" : "studentWallet";
-  const escrows = await Escrow.find({ [escrowField]: wallet }).select("_id escrowId");
+  const escrows = await Escrow.find({ [escrowField]: wallet }).select("_id escrowId contractId blockchainNetwork");
   const mongoIds = escrows.map((e) => String(e._id));
-  const numericIds = escrows.map((e) => e.escrowId).filter((id) => Number.isSafeInteger(id));
+  const legacyConditions = escrows
+    .filter((e) => Number.isSafeInteger(e.escrowId) && e.contractId && e.blockchainNetwork)
+    .map((e) => ({
+      escrowId: e.escrowId,
+      contractId: e.contractId,
+      network: e.blockchainNetwork,
+    }));
 
   const query = {
     $or: [
       { actorWallet: wallet },
       ...(mongoIds.length ? [{ mongoEscrowId: { $in: mongoIds } }] : []),
-      ...(numericIds.length ? [{ escrowId: { $in: numericIds } }] : []),
+      ...legacyConditions,
     ],
   };
   if (pagination.type) query.action = pagination.type;
@@ -77,7 +83,7 @@ exports.getHistoryByEscrow = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid escrow ID." });
     }
 
-    const escrow = await Escrow.findOne({ escrowId }).select("_id escrowId studentWallet landlordWallet");
+    const escrow = await Escrow.findOne({ escrowId }).select("_id escrowId studentWallet landlordWallet contractId blockchainNetwork");
     if (!escrow) return res.status(404).json({ success: false, message: "Escrow not found." });
 
     if (req.user.role !== "admin") {
@@ -90,12 +96,15 @@ exports.getHistoryByEscrow = async (req, res) => {
     const pagination = parsePagination(req.query);
     if (!pagination) return res.status(400).json({ success: false, message: "Invalid pagination or history filter." });
 
-    const query = {
-      $or: [
-        { mongoEscrowId: String(escrow._id) },
-        { escrowId: escrow.escrowId },
-      ],
-    };
+    const historyConditions = [{ mongoEscrowId: String(escrow._id) }];
+    if (escrow.contractId && escrow.blockchainNetwork) {
+      historyConditions.push({
+        escrowId: escrow.escrowId,
+        contractId: escrow.contractId,
+        network: escrow.blockchainNetwork,
+      });
+    }
+    const query = { $or: historyConditions };
     if (pagination.type) query.action = pagination.type;
 
     const [history, total] = await Promise.all([
