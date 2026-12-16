@@ -2,7 +2,7 @@
 
 use super::*;
 
-use soroban_sdk::{testutils::Address as _, token, Address, Env};
+use soroban_sdk::{testutils::{Address as _, Events as _}, token, Address, Env};
 
 fn setup() -> (Env, SureDepositContractClient<'static>, Address) {
     let env = Env::default();

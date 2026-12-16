@@ -21,22 +21,31 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            // A fork inherits the upstream commit history. Filter by the fork's
-            // creation timestamp so this gallery reflects contributors to this fork.
+            // A fork inherits upstream history. Exclude every commit that is
+            // already present on the upstream default branch, regardless of date.
             const { data: repository } = await github.rest.repos.get({ owner, repo });
-            const forkCommits = await github.paginate(
+            const upstream = repository.parent || repository.source;
+            if (!upstream) throw new Error("This repository has no upstream source metadata.");
+
+            const upstreamCommits = await github.paginate(
               github.rest.repos.listCommits,
               {
-                owner,
-                repo,
-                sha: repository.default_branch,
-                since: repository.created_at,
+                owner: upstream.owner.login,
+                repo: upstream.name,
+                sha: upstream.default_branch,
                 per_page: 100
               }
+            );
+            const upstreamShas = new Set(upstreamCommits.map(commit => commit.sha));
+
+            const forkCommits = await github.paginate(
+              github.rest.repos.listCommits,
+              { owner, repo, sha: repository.default_branch, per_page: 100 }
             );
 
             const peopleByLogin = new Map();
             for (const commit of forkCommits) {
+              if (upstreamShas.has(commit.sha)) continue;
               const person = commit.author;
               if (person?.login && person.type !== "Bot") {
                 peopleByLogin.set(person.login, person);
