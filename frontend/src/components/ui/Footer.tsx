@@ -115,10 +115,10 @@ const Footer: React.FC = () => {
           className="text-hero-gradient"
           style={{ fontSize: 'clamp(1.7rem, 4.5vw, 2.5rem)', letterSpacing: '-1px', lineHeight: 1.15, position: 'relative' }}
         >
-          Ready to secure your deposit?
+          Explore a clearer rental-deposit model.
         </h2>
-        <a href="#hero" className="btn-glow" style={{ fontSize: '0.95rem', padding: '14px 32px', position: 'relative' }}>
-          Start an escrow
+        <a href="#how-it-works" className="btn-glow" style={{ fontSize: '0.95rem', padding: '14px 32px', position: 'relative' }}>
+          Explore the V1 model
         </a>
       </div>
 
@@ -263,11 +263,11 @@ const Footer: React.FC = () => {
                 width: 7,
                 height: 7,
                 borderRadius: '50%',
-                background: '#10B981',
-                boxShadow: '0 0 8px rgba(16,185,129,0.8)',
+                background: 'rgba(255,255,255,0.35)',
+                boxShadow: 'none',
               }}
             />
-            All systems operational
+            Demo interface · live escrow writes disabled
           </span>
         </div>
       </div>
