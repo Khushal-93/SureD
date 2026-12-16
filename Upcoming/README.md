@@ -5,6 +5,23 @@
 
 This document explains the product journey from **SureD V1** to the proposed **SureD V2**. It is a product and architecture vision document, not a claim that every V2 feature is already implemented.
 
+> [!IMPORTANT]
+> **Implementation status (16 December 2026):** the security-hardening baseline has been merged into `main`. The repository currently blocks email/password registration, password recovery, wallet-dependent access without verified ownership, and all escrow write API routes. Frontend live escrow signing is disabled. These restrictions remain until the missing email, wallet-signature, and server-side Soroban verification flows are implemented and tested. See [SECURITY.md](../SECURITY.md) for the exact status and release blockers.
+
+## Product status: implemented vs proposed
+
+| Area | Current repository status |
+|---|---|
+| Individual V1 escrow contract | Contract source and unit tests exist for create, deposit, confirm, release, and refund transitions. |
+| Authentication | Verified Google sign-in is supported; email/password registration and password recovery are intentionally disabled. |
+| Wallet identity | Wallet addresses can be saved but are not cryptographically verified. |
+| Escrow API writes | Blocked until the backend independently verifies Soroban transactions and resulting state. |
+| Frontend live escrow signing | Disabled while API/chain verification is incomplete. |
+| V2 shared escrow | Product and architecture proposal; not implemented. |
+| Co-tenant contributions and settlement | Proposed; not implemented. |
+| Replacement-first tenant exit | Proposed product rule; not implemented. |
+
+
 ---
 
 ## Table of Contents

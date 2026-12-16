@@ -3,41 +3,52 @@ import DocsLayout from '../DocsLayout';
 
 const SmartContracts: React.FC = () => {
   const relatedLinks = [
-    { title: "Stellar Integration", href: "/docs/stellar", description: "Read about the Stellar network." },
-    { title: "API Reference", href: "/docs/api", description: "View backend API endpoints." }
+    { title: "Stellar Integration", href: "/docs/stellar", description: "Read about the configured Stellar network integration." },
+    { title: "API Reference", href: "/docs/api", description: "Review backend routes and current write restrictions." }
   ];
 
+  const headingStyle: React.CSSProperties = {
+    fontFamily: "'Space Grotesk', sans-serif",
+    fontSize: '1.5rem',
+    fontWeight: 600,
+    color: '#fff',
+    marginBottom: 12,
+  };
+
   return (
-    <DocsLayout 
-      title="Smart Contract Documentation" 
-      description="Deep dive into our Stellar-based smart contracts, security models, and audit reports."
+    <DocsLayout
+      title="Smart Contract Documentation"
+      description="The current SureDeposit V1 Soroban contract interface, state model, and implementation limitations."
       relatedLinks={relatedLinks}
     >
       <section>
-        <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.75rem', fontWeight: 600, color: '#fff', marginBottom: 16 }}>Soroban Architecture</h2>
-        <p>Our smart contracts are written in Rust and deployed on Soroban, Stellar's native smart contract platform. Soroban provides a fast, secure, and developer-friendly environment optimized for financial applications.</p>
-        <p style={{ marginTop: 16 }}>The primary contract is the <code>EscrowContract</code>, which handles the locking, state management, and releasing of XLM tokens.</p>
+        <h2 style={headingStyle}>Soroban architecture</h2>
+        <p>The contract is named <code>SureDepositContract</code> and is written in Rust using Soroban SDK 26. Its source is under <code>contracts/suredeposit/contracts/suredeposit/src</code>. It stores escrow records and uses a configured Stellar Asset Contract address for token transfers.</p>
+        <p>The contract constructor stores the token address. The repository's test setup uses a test Stellar Asset Contract; deployment configuration must supply the intended asset contract address.</p>
       </section>
 
       <section>
-        <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.75rem', fontWeight: 600, color: '#fff', marginBottom: 16 }}>Contract State Machine</h2>
-        <p>An escrow agreement goes through several states during its lifecycle:</p>
-        <ul style={{ paddingLeft: 24, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <li><code>INITIALIZED</code>: The student has created the escrow, but funds have not been deposited yet.</li>
-          <li><code>FUNDED</code>: The student has successfully transferred funds to the contract address.</li>
-          <li><code>ACTIVE</code>: The landlord has accepted the terms. The escrow is now locked.</li>
-          <li><code>RELEASED</code>: Mutual agreement was reached, and funds were disbursed.</li>
-          <li><code>DISPUTED</code>: A disagreement occurred, halting the standard release flow until arbitration is resolved.</li>
+        <h2 style={headingStyle}>Contract entry points</h2>
+        <ul>
+          <li><code>initialize(student, landlord, amount)</code> — creates a new escrow after student authorization and input validation.</li>
+          <li><code>get_escrow(escrow_id)</code> — reads an escrow record.</li>
+          <li><code>deposit(escrow_id, caller)</code> — transfers the configured token from the student to the contract.</li>
+          <li><code>confirm(escrow_id, caller)</code> — records one confirmation from either escrow participant.</li>
+          <li><code>release(escrow_id, caller)</code> — transfers funds to the landlord after both parties have confirmed.</li>
+          <li><code>refund(escrow_id, caller)</code> — allows the landlord to return the escrow amount to the student from the supported funded/confirmation states.</li>
         </ul>
       </section>
 
       <section>
-        <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.75rem', fontWeight: 600, color: '#fff', marginBottom: 16 }}>Security Model</h2>
-        <p>DepositSafe ensures that neither the platform nor the landlord has unilateral access to the funds.</p>
-        <ul style={{ paddingLeft: 24, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <li><strong>Non-Custodial:</strong> DepositSafe backend never holds your private keys.</li>
-          <li><strong>Multi-Signature Validation:</strong> Releasing funds requires authorization signatures from both the student and the landlord endpoints.</li>
-        </ul>
+        <h2 style={headingStyle}>Contract states</h2>
+        <p>The status type defines <code>Created</code>, <code>Funded</code>, <code>PendingConfirmation</code>, <code>Released</code>, <code>Refunded</code>, <code>Disputed</code>, and <code>Cancelled</code>. The implemented public transitions cover creation, funding, confirmation, release, and refund. The presence of <code>Disputed</code> and <code>Cancelled</code> enum values does not mean dispute or cancellation workflows are implemented.</p>
+      </section>
+
+      <section>
+        <h2 style={headingStyle}>Authorization and limitations</h2>
+        <p>Contract calls use Soroban authorization and participant checks. The contract's authorization is separate from application account identity: the backend still needs a nonce-based wallet ownership challenge before it can trust a saved wallet address.</p>
+        <p>The backend currently does not independently verify Soroban transactions, and escrow write API routes return HTTP 503 with <code>CHAIN_VERIFICATION_REQUIRED</code>. Frontend live escrow signing is disabled. Do not bypass these controls or use real funds.</p>
+        <p>The repository contains contract unit tests, but does not claim a formal audit, fuzzing campaign, or complete live-network end-to-end verification.</p>
       </section>
     </DocsLayout>
   );

@@ -1,186 +1,89 @@
-# Setup Guide: TypeScript, Tailwind CSS, & shadcn/ui
+# SureD Frontend Setup Guide
 
-This guide describes how to configure TypeScript, Tailwind CSS, and shadcn/ui in a React Vite project.
+This guide describes how to install and run the React/Vite frontend that currently exists in this repository. It is not a generic shadcn/ui installation tutorial.
 
----
+## Requirements
 
-## 1. Setting Up TypeScript
+- Node.js 22 (the version used by the repository's GitHub Actions workflows).
+- npm.
+- The SureD backend running and connected to MongoDB for authenticated API features.
 
-To add TypeScript to a React project generated with Vite:
+## Install dependencies
 
-1. **Install TypeScript and types**:
-   ```bash
-   npm install -D typescript @types/react @types/react-dom @types/node
-   ```
-
-2. **Initialize TypeScript configuration**:
-   Create a `tsconfig.json` at the root of the React project:
-   ```json
-   {
-     "files": [],
-     "references": [
-       { "path": "./tsconfig.app.json" },
-       { "path": "./tsconfig.node.json" }
-     ]
-   }
-   ```
-
-   Create `tsconfig.app.json` (for frontend source files):
-   ```json
-   {
-     "compilerOptions": {
-       "composite": true,
-       "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-       "target": "ES2022",
-       "useDefineForClassFields": true,
-       "lib": ["DOM", "DOM.Iterable", "ES2022"],
-       "module": "ESNext",
-       "skipLibCheck": true,
-
-       /* Bundler mode */
-       "moduleResolution": "bundler",
-       "allowImportingTsExtensions": true,
-       "resolveJsonModule": true,
-       "isolatedModules": true,
-       "noEmit": true,
-       "jsx": "react-jsx",
-
-       /* Linting */
-       "strict": true,
-       "noUnusedLocals": true,
-       "noUnusedParameters": true,
-       "noFallthroughCasesInSwitch": true,
-
-       /* Path Aliases */
-       "baseUrl": ".",
-       "paths": {
-         "@/*": ["./src/*"]
-       }
-     },
-     "include": ["src"]
-   }
-   ```
-
-   Create `tsconfig.node.json` (for configurations like `vite.config.ts`):
-   ```json
-   {
-     "compilerOptions": {
-       "composite": true,
-       "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-       "target": "ES2022",
-       "lib": ["ES2022"],
-       "module": "ESNext",
-       "skipLibCheck": true,
-       "moduleResolution": "bundler",
-       "allowImportingTsExtensions": true,
-       "resolveJsonModule": true,
-       "isolatedModules": true,
-       "noEmit": true
-     },
-     "include": ["vite.config.ts"]
-   }
-   ```
-
-3. **Configure path mapping in Vite**:
-   Rename `vite.config.js` to `vite.config.ts` and set up the path resolution alias `@/*` to `src/*`:
-   ```typescript
-   import { defineConfig } from 'vite'
-   import react from '@vitejs/plugin-react'
-   import tailwindcss from '@tailwindcss/vite'
-   import path from 'path'
-
-   export default defineConfig({
-     plugins: [
-       react(),
-       tailwindcss(),
-     ],
-     resolve: {
-       alias: {
-         '@': path.resolve(__dirname, './src'),
-       },
-     },
-   })
-   ```
-
-4. **Change file extensions**:
-   Rename main entry files from `.jsx` to `.tsx` (e.g. `src/main.jsx` -> `src/main.tsx`, `src/App.jsx` -> `src/App.tsx`).
-
-5. **Update entry point script**:
-   In `index.html`, modify the script tag:
-   ```html
-   <script type="module" src="/src/main.tsx"></script>
-   ```
-
----
-
-## 2. Setting Up Tailwind CSS v4
-
-To install and set up Tailwind CSS v4 with Vite:
-
-1. **Install Tailwind CSS and its Vite plugin**:
-   ```bash
-   npm install tailwindcss @tailwindcss/vite
-   ```
-
-2. **Add the plugin to Vite**:
-   Import and add the `@tailwindcss/vite` plugin in `vite.config.ts`:
-   ```typescript
-   import tailwindcss from '@tailwindcss/vite'
-   // Add tailwindcss() to plugins array
-   ```
-
-3. **Import Tailwind in CSS**:
-   In `src/index.css`, include the Tailwind directive:
-   ```css
-   @import "tailwindcss";
-   ```
-
----
-
-## 3. Setting Up shadcn/ui Structure
-
-To set up shadcn/ui in the project, run the shadcn init CLI:
+From the repository root:
 
 ```bash
-npx shadcn@latest init
+cd frontend
+npm ci
 ```
 
-The CLI will prompt you to:
-- Choose a style (Default vs New York)
-- Choose a base color (Slate, Zinc, etc.)
-- Confirm configuration paths:
-  - **Component path**: `src/components`
-  - **Utility function path**: `src/lib/utils`
-  - **CSS styles path**: `src/index.css`
+Use `npm ci` to install the exact dependency versions recorded in `package-lock.json`.
 
-The CLI creates a `components.json` configuration file at the root.
+## Configure environment variables
 
----
+Create `frontend/.env` from the tracked example:
 
-## 4. Default Path Analysis & Importance of `/components/ui`
+```bash
+# From the repository root
+cp frontend/.env.example frontend/.env
+```
 
-### Default Paths
-* **Components path**: `src/components` (configured as `@/components` via import aliases)
-* **Reusable UI Primitives path**: `src/components/ui` (configured as `@/components/ui`)
-* **Styles path**: `src/index.css`
+On Windows PowerShell:
 
-### Why `/components/ui` is Critical
-If the default path for components is not `/components/ui` (or `@/components/ui`), creating this folder structure manually or via configuration is important for several reasons:
+```powershell
+Copy-Item frontend/.env.example frontend/.env
+```
 
-1. **Standardization & CLI Automation**: 
-   The shadcn CLI is designed to download, update, and manage base UI primitives (such as Button, Dialog, Input, Card) inside the `@/components/ui` folder. Keeping this default makes CLI commands like `npx shadcn add button` work out-of-the-box without paths mismatches.
-   
-2. **Separation of Concerns**: 
-   - **`/components/ui/`** contains atomic, reusable, design-system-level widgets (buttons, dropdowns, inputs, checkboxes) that are agnostic to page business logic.
-   - **`/components/`** or **`/components/blocks/`** contains aggregate page-level layouts or feature components (like headers, sidebars, charts, or specific forms).
-   This isolation keeps the codebase clean, highly searchable, and structured.
-   
-3. **Clean Imports & Aliases**:
-   Path mapping allows components to be imported cleanly:
-   ```typescript
-   import { Button } from "@/components/ui/button"
-   ```
-   Instead of fragile relative imports:
-   ```typescript
-   import { Button } from "../../../components/ui/button"
-   ```
+| Variable | Purpose |
+|---|---|
+| `VITE_API_URL` | Backend API base URL, including the `/api` prefix. Local example: `http://127.0.0.1:5000/api`. |
+| `VITE_GOOGLE_CLIENT_ID` | Google OAuth client ID used by the frontend; it must match the backend `GOOGLE_CLIENT_ID`. |
+| `VITE_CONTRACT_ID` | Soroban contract ID used by the blockchain client when configured. |
+| `VITE_SOROBAN_RPC` | Soroban RPC endpoint. The example points to Stellar Testnet. |
+| `VITE_NETWORK_PASSPHRASE` | Stellar network passphrase; keep it consistent with the selected network. |
+
+**Security:** Vite embeds `VITE_*` values into browser assets. Never place private keys, JWT secrets, database credentials, email-provider credentials, or other secrets in frontend environment variables.
+
+## Start the frontend
+
+Start the backend separately first, then run:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Vite normally serves the application at `http://localhost:5173`.
+
+To create and inspect a production build:
+
+```bash
+npm run lint
+npm run build
+npm run preview
+```
+
+## Current feature restrictions
+
+The security-hardening baseline intentionally disables frontend live escrow signing. The backend also rejects escrow mutation routes until it can independently verify the Soroban transaction and resulting contract state.
+
+Other current limitations:
+
+- Email/password registration is unavailable until email verification delivery and confirmation are implemented.
+- Password recovery is unavailable until secure one-time recovery tokens and email delivery are implemented.
+- A connected or saved wallet address is not proof of ownership. Wallet-dependent access requires server-verified wallet ownership and is currently restricted.
+- Do not add a frontend environment flag or client-side bypass to re-enable escrow mutations.
+
+These restrictions are documented in the repository [SECURITY.md](../SECURITY.md). They are deliberate safety controls, not frontend configuration problems.
+
+## Frontend quality checks
+
+The frontend GitHub Actions workflow runs:
+
+```bash
+npm ci
+npm run lint
+npm run build
+```
+
+A successful build verifies frontend compilation and linting; it does not verify live wallet signing, backend transaction verification, or the complete escrow lifecycle.
