@@ -50,8 +50,7 @@ const NETWORK_PASSPHRASE: string =
 // Explicit opt-in only after server-side Soroban verification is deployed.
 // This remains false by default so the browser cannot create orphaned on-chain
 // escrows while the API correctly rejects unverified state mutations.
-const LIVE_ESCROW_MUTATIONS_ENABLED =
-  import.meta.env.VITE_ENABLE_LIVE_ESCROW_MUTATIONS === "true";
+const LIVE_ESCROW_MUTATIONS_ENABLED = false;
 
 /* ── Types ───────────────────────────────────────────────────────── */
 export interface CreateEscrowParams {
