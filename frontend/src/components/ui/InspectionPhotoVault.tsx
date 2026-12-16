@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Camera, CheckCircle2, ShieldCheck, Upload, Trash2, ExternalLink, Image as ImageIcon, Sparkle, Clock, Lock, AlertCircle } from 'lucide-react';
+import { Camera, ShieldCheck, Upload, Trash2, Image as ImageIcon, Clock } from 'lucide-react';
 
 export interface PhotoVaultItem {
   id: string;
@@ -341,7 +341,7 @@ export const InspectionPhotoVault: React.FC<InspectionPhotoVaultProps> = ({ escr
                   style={{
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                     padding: 16, borderRadius: 10, border: '1px dashed rgba(124, 92, 255, 0.4)',
-                    background: 'rgba(124, 92, 255, 0.05)', cursor: 'pointer', textCenter: 'center'
+                    background: 'rgba(124, 92, 255, 0.05)', cursor: 'pointer', textAlign: 'center'
                   }}
                 >
                   {imagePreview ? (

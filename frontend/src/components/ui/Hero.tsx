@@ -76,7 +76,7 @@ const DashboardMock: React.FC = () => (
             color: 'rgba(255,255,255,0.85)',
           }}
         >
-          My escrows
+          Example escrow preview
         </span>
         <span
           className="mono-addr"
@@ -89,7 +89,7 @@ const DashboardMock: React.FC = () => (
             padding: '4px 10px',
           }}
         >
-          GDKF…X4TQ
+          SAMPLE WALLET
         </span>
       </div>
 
@@ -115,10 +115,10 @@ const DashboardMock: React.FC = () => (
                 color: '#fff',
               }}
             >
-              Sunrise Residency, Pune
+              Example rental · Pune
             </p>
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '0.68rem', color: 'rgba(255,255,255,0.45)' }}>
-              Security deposit · 11-month tenancy
+              Illustrative data · not a live escrow
             </p>
           </div>
           <div style={{ textAlign: 'right' }}>
@@ -131,10 +131,10 @@ const DashboardMock: React.FC = () => (
                 letterSpacing: '-0.3px',
               }}
             >
-              ₹85,000
+              ₹XX,XXX
             </p>
             <p className="mono-addr" style={{ fontSize: '0.62rem', color: 'rgba(255,255,255,0.4)' }}>
-              ≈ 3,400 XLM
+              Example amount
             </p>
           </div>
         </div>
@@ -191,7 +191,7 @@ const DashboardMock: React.FC = () => (
 
       {/* Fee line */}
       <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '0.65rem', color: 'rgba(255,255,255,0.35)' }}>
-        Network fee <span className="mono-addr" style={{ color: '#A78BFA' }}>≈ ₹0.001</span> · settles in ~5s on Stellar
+        Illustrative preview only · no live transaction is submitted
       </p>
     </div>
   </div>
@@ -302,7 +302,7 @@ const Hero: React.FC = () => {
           >
             <Sparkle size={13} color="#A78BFA" />
             <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 500, fontSize: '0.8rem', color: 'rgba(255,255,255,0.8)' }}>
-              New: Instant escrow on Stellar Soroban
+              V1 contract model · live operations disabled
             </span>
           </div>
         </div>
@@ -318,9 +318,9 @@ const Hero: React.FC = () => {
             marginBottom: 24,
           }}
         >
-          Your deposit.
+          Rental deposits.
           <br />
-          Locked. Guaranteed.
+          More transparent.
         </h1>
 
         {/* 3 — Subhead */}
@@ -336,13 +336,13 @@ const Hero: React.FC = () => {
             marginBottom: 36,
           }}
         >
-          DepositSafe holds student rental deposits in on-chain escrow — released only when both sides agree.
+          SureD explores a Stellar/Soroban escrow model for rental deposits. Live escrow operations remain disabled while independent chain verification is completed.
         </p>
 
         {/* 4 — CTA row */}
         <div className="dl-stagger" style={{ ...rise(3), display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 24 }}>
           <a href="#how-it-works" className="btn-glow" style={{ fontSize: '0.95rem', padding: '14px 30px' }}>
-            Start an escrow
+            Explore the V1 model
           </a>
           <a href="#how-it-works" className="btn-glass" style={{ fontSize: '0.95rem', padding: '14px 26px' }}>
             See how it works
@@ -471,7 +471,7 @@ const Hero: React.FC = () => {
               }}
             >
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#2E6BFF', boxShadow: '0 0 8px rgba(46,107,255,0.8)' }} />
-              <span className="mono-addr" style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.8)' }}>₹85,000 secured</span>
+              <span className="mono-addr" style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.8)' }}>Example amount · not funded</span>
             </div>
             <div
               className="glass"
@@ -488,7 +488,7 @@ const Hero: React.FC = () => {
               }}
             >
               <Check size={11} strokeWidth={3} aria-hidden="true" style={{ color: '#10B981', flexShrink: 0 }} />
-              <span className="mono-addr" style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.8)' }}>Released</span>
+              <span className="mono-addr" style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.8)' }}>Example state</span>
             </div>
           </div>
         </div>

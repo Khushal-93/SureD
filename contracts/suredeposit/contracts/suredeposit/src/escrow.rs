@@ -113,8 +113,15 @@ pub fn confirm(env: &Env, escrow_id: u64, caller: Address) -> Result<Escrow, Con
         escrow.status = EscrowStatus::PendingConfirmation;
     }
 
-    // Save the updated escrow
+    // Save the updated escrow and publish an auditable confirmation event.
     crate::storage::save_escrow(env, escrow_id, &escrow);
+    crate::events::escrow_confirmed(
+        env,
+        escrow_id,
+        &caller,
+        escrow.student_confirmed,
+        escrow.landlord_confirmed,
+    );
 
     // Return the updated escrow
     Ok(escrow)

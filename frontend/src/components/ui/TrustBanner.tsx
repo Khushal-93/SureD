@@ -1,75 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { useScrollReveal } from '@/lib/useScrollReveal';
 
 interface Stat {
-  /** Numeric part that counts up */
-  target: number;
-  /** Rendered around the number */
-  prefix?: string;
-  suffix?: string;
-  decimals?: number;
+  value: string;
   label: string;
 }
 
+// Verifiable project facts, not usage or security-performance metrics.
 const STATS: Stat[] = [
-  { target: 2.4, prefix: '₹', suffix: ' Cr+', decimals: 1, label: 'deposits secured' },
-  { target: 1200, suffix: '+', label: 'escrows completed' },
-  { target: 0, label: 'funds lost' },
-  { target: 5, prefix: '~', suffix: 's', label: 'settlement' },
+  { value: 'V1', label: 'contract model in source' },
+  { value: '2', label: 'participants per escrow' },
+  { value: '2', label: 'required party confirmations' },
+  { value: 'OFF', label: 'live escrow writes' },
 ];
 
 const PARTNERS = ['Stellar', 'Soroban', 'Freighter'];
-
-/* Counts from 0 to target once the element scrolls into view */
-const CountUp: React.FC<{ stat: Stat }> = ({ stat }) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [value, setValue] = useState(0);
-  const started = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting || started.current) return;
-          started.current = true;
-          observer.disconnect();
-          if (reduced || stat.target === 0) {
-            setValue(stat.target);
-            return;
-          }
-          const duration = 1400;
-          const t0 = performance.now();
-          const tick = (t: number) => {
-            const p = Math.min(1, (t - t0) / duration);
-            const eased = 1 - Math.pow(1 - p, 3);
-            setValue(stat.target * eased);
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        });
-      },
-      { threshold: 0.4 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [stat.target]);
-
-  const formatted =
-    stat.decimals !== undefined
-      ? value.toFixed(stat.decimals)
-      : Math.round(value).toLocaleString('en-IN');
-
-  return (
-    <span ref={ref}>
-      {stat.prefix ?? ''}
-      {formatted}
-      {stat.suffix ?? ''}
-    </span>
-  );
-};
 
 const TrustBanner: React.FC = () => {
   const ref = useScrollReveal<HTMLElement>(0.2);
@@ -78,11 +23,10 @@ const TrustBanner: React.FC = () => {
     <section
       ref={ref}
       id="security"
-      aria-label="Trust statistics"
+      aria-label="Project facts"
       className="dl-canvas"
       style={{ position: 'relative', padding: '72px 24px 64px' }}
     >
-      {/* 1px gradient divider separating hero from stats */}
       <div
         aria-hidden="true"
         style={{
@@ -110,7 +54,7 @@ const TrustBanner: React.FC = () => {
                 className="text-hero-gradient"
                 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.25rem)', letterSpacing: '-1px', display: 'block', lineHeight: 1.1 }}
               >
-                <CountUp stat={stat} />
+                {stat.value}
               </span>
               <span className="dl-stat-underline" aria-hidden="true" style={{ transitionDelay: `${0.2 + i * 0.15}s` }} />
               <span
@@ -128,7 +72,6 @@ const TrustBanner: React.FC = () => {
           ))}
         </div>
 
-        {/* Powered by row */}
         <div
           className="reveal-fade delay-500"
           style={{
@@ -149,7 +92,7 @@ const TrustBanner: React.FC = () => {
               color: 'rgba(255,255,255,0.3)',
             }}
           >
-            Powered by
+            Built with
           </span>
           {PARTNERS.map((name) => (
             <span

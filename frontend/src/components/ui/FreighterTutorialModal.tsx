@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, ExternalLink, Download, ShieldCheck, CheckCircle2, ArrowRight, Wallet, Sparkles, HelpCircle } from 'lucide-react';
+import { X, ExternalLink, Download, ShieldCheck, Wallet, Sparkles } from 'lucide-react';
 
 interface FreighterTutorialModalProps {
   isOpen: boolean;

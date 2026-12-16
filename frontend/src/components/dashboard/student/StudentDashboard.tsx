@@ -129,16 +129,16 @@ const StudentDashboard: React.FC = () => {
     try {
       setConnecting(true);
       setNotice(null);
-      const address = await connectWallet();
+      const wallet = await connectWallet();
 
       // Save wallet to backend
-      await updateWallet(address);
+      await updateWallet(wallet.address);
 
       // Update UI
-      setWalletAddress(address);
+      setWalletAddress(wallet.address);
 
       // Fetch escrows
-      await loadDashboardData(address);
+      await loadDashboardData(wallet.address);
 
       setNotice({ kind: 'success', text: 'Wallet connected and saved successfully.' });
     } catch (error: any) {

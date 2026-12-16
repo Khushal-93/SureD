@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { fetchXlmPrice, formatFiat, FiatRates } from '@/services/fiatService';
-import { DollarSign } from 'lucide-react';
 
 interface FiatValueProps {
   amountXlm: number;

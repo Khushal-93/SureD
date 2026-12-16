@@ -2,7 +2,7 @@
 
 use super::*;
 
-use soroban_sdk::{testutils::Address as _, token, Address, Env};
+use soroban_sdk::{testutils::{Address as _, Events as _}, token, Address, Env};
 
 fn setup() -> (Env, SureDepositContractClient<'static>, Address) {
     let env = Env::default();
@@ -217,4 +217,25 @@ fn test_release_before_funding_fails() {
     let result = client.try_release(&1, &landlord);
 
     assert!(result.is_err());
+}
+
+#[test]
+fn test_each_confirmation_emits_an_event() {
+    let (env, client, token_id) = setup();
+    let student = Address::generate(&env);
+    let landlord = Address::generate(&env);
+
+    client.initialize(&student, &landlord, &1000);
+
+    // Confirmations are only valid after the escrow has been funded.
+    let token_admin = token::StellarAssetClient::new(&env, &token_id);
+    token_admin.mint(&student, &10_000);
+    client.deposit(&1, &student);
+
+    // Events::all() returns events from the most recent contract invocation.
+    client.confirm(&1, &student);
+    assert_eq!(env.events().all().events().len(), 1);
+
+    client.confirm(&1, &landlord);
+    assert_eq!(env.events().all().events().len(), 1);
 }

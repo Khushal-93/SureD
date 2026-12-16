@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Wallet, AlertTriangle, CheckCircle2, HelpCircle, ArrowRight, ExternalLink } from 'lucide-react';
+import { Wallet, CheckCircle2, HelpCircle, ArrowRight } from 'lucide-react';
 import { getSavedWallet, WalletProvider, connectWallet } from '@/services/walletService';
 import { WalletSelectorModal } from './WalletSelectorModal';
 import { FreighterTutorialModal } from './FreighterTutorialModal';

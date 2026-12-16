@@ -28,7 +28,7 @@ contracts/suredeposit/
 | `initialize(student, landlord, amount)` | Creates a unique escrow record in `Created` state. | Student authorization required; amount must be positive; participants must differ. |
 | `get_escrow(escrow_id)` | Returns the stored escrow record when present. | Public read. |
 | `deposit(escrow_id, caller)` | Transfers the configured token from the student to the contract and changes state to `Funded`. | Student must be the recorded participant and authorize the call; only from `Created`. |
-| `confirm(escrow_id, caller)` | Records the student or landlord confirmation. | Either recorded participant must authorize; each may confirm once; both confirmations move state to `PendingConfirmation`. |
+| `confirm(escrow_id, caller)` | Records the student or landlord confirmation and emits an indexed `EscrowConfirmed` event keyed by escrow ID and confirmer. | Either recorded participant must authorize; each may confirm once; both confirmations move state to `PendingConfirmation`. |
 | `release(escrow_id, caller)` | Transfers the escrow amount from the contract to the landlord. | Landlord authorization required; only from `PendingConfirmation`. |
 | `refund(escrow_id, caller)` | Transfers the escrow amount from the contract back to the student. | Landlord authorization required; only from `Funded` or `PendingConfirmation`. |
 
@@ -77,3 +77,10 @@ The tests use Soroban test utilities and a test Stellar Asset Contract. They cov
 - SureD V2 multi-tenant contribution, replacement, exit, and settlement behavior is not implemented by this V1 contract.
 
 Do not bypass the API/frontend restrictions or use real funds until the server-side verification flow and full integration tests are complete. See the repository [SECURITY.md](../../SECURITY.md).
+
+
+## Storage TTL policy
+
+Escrow records and the next-escrow counter use persistent storage. The configured token address uses instance storage. Reads and writes extend the corresponding TTL when fewer than 30 days remain, targeting a 120-day TTL. The next-escrow counter is stored in instance storage so it shares the contract instance's TTL instead of expiring independently. This reduces the chance that frequently accessed records approach expiry.
+
+Soroban TTL is not permanent: an escrow that is not accessed or maintained for the full maximum TTL can still expire. Long-lived deployments must operate a reliable keeper or participant-access process that touches active escrows before expiry, monitor archival/restore requirements, and test the policy against the target network's protocol limits. TTL extension does not replace a production archival and recovery plan.

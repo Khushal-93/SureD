@@ -15,28 +15,28 @@ const STEPS: Step[] = [
     num: '01',
     status: 'CREATED',
     color: '#97A0B5',
-    title: 'Student picks a property & opens the escrow',
+    title: 'A tenant initializes a V1 escrow record with a landlord',
     icon: <FilePlus size={22} strokeWidth={1.8} aria-hidden="true" style={{ color: '#97A0B5' }} />,
   },
   {
     num: '02',
     status: 'FUNDED',
     color: '#2E6BFF',
-    title: 'Deposit locks into the Stellar smart contract',
+    title: 'The contract source models a token transfer into escrow',
     icon: <Lock size={22} strokeWidth={1.8} aria-hidden="true" style={{ color: '#2E6BFF' }} />,
   },
   {
     num: '03',
     status: 'CONFIRMED',
     color: '#F59E0B',
-    title: 'Landlord confirms the tenancy',
+    title: 'Both parties record their confirmations in the contract',
     icon: <UserCheck size={22} strokeWidth={1.8} aria-hidden="true" style={{ color: '#F59E0B' }} />,
   },
   {
     num: '04',
     status: 'RELEASED',
     color: '#10B981',
-    title: 'The contract releases funds automatically',
+    title: 'The contract source models release or refund under defined states',
     icon: <LockOpen size={22} strokeWidth={1.8} aria-hidden="true" style={{ color: '#10B981' }} />,
   },
 ];
@@ -156,8 +156,11 @@ const HowItWorks: React.FC = () => {
             className="text-hero-gradient"
             style={{ fontSize: 'clamp(2rem, 5vw, 3rem)', letterSpacing: '-1.5px', lineHeight: 1.1 }}
           >
-            Four steps. Zero trust required.
+            Four defined steps. Clearer records.
           </h2>
+          <p style={{ marginTop: 16, fontFamily: "'Inter', sans-serif", fontSize: '0.9rem', color: 'rgba(255,255,255,0.5)' }}>
+            Illustrative V1 contract lifecycle · live application operations are disabled.
+          </p>
         </div>
 
         {/* Steps row + connector */}
@@ -244,10 +247,10 @@ const HowItWorks: React.FC = () => {
           }}
         >
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '1rem', color: 'rgba(255,255,255,0.64)' }}>
-            Neither party can touch funds mid-escrow. Not even us.
+            These are V1 contract transitions; live application escrow writes are currently disabled.
           </p>
           <a
-            href="https://github.com"
+            href="https://github.com/omjoshi-2307/SureD/tree/main/contracts/suredeposit"
             target="_blank"
             rel="noopener noreferrer"
             className="dl-arrow-link"
