@@ -290,16 +290,16 @@ Released under the [MIT License](LICENSE).
 
 ## Community contributors
 
-The gallery below is refreshed automatically from GitHub's contributor data for this repository. GitHub IDs link directly to each contributor's profile; contribution counts reflect GitHub's contributor statistics.
+The gallery below is refreshed automatically from GitHub's contributor data for this repository. Each contributor's avatar and GitHub username link directly to their profile.
 
 <!-- CONTRIBUTORS:START -->
 
-| Contributor | GitHub ID | Commits |
-|:--:|:--|--:|
-| <a href="https://github.com/Khushal-93"><img src="https://github.com/Khushal-93.png" width="48" height="48" alt="@Khushal-93" /></a> | [`@Khushal-93`](https://github.com/Khushal-93) | — |
-| <a href="https://github.com/omjoshi-2307"><img src="https://github.com/omjoshi-2307.png" width="48" height="48" alt="@omjoshi-2307" /></a> | [`@omjoshi-2307`](https://github.com/omjoshi-2307) | — |
-| <a href="https://github.com/Tushar15769"><img src="https://github.com/Tushar15769.png" width="48" height="48" alt="@Tushar15769" /></a> | [`@Tushar15769`](https://github.com/Tushar15769) | — |
-| <a href="https://github.com/pushkarshinde007"><img src="https://github.com/pushkarshinde007.png" width="48" height="48" alt="@pushkarshinde007" /></a> | [`@pushkarshinde007`](https://github.com/pushkarshinde007) | — |
+| Contributor |
+|:--|
+| <a href="https://github.com/Khushal-93"><img src="https://github.com/Khushal-93.png" width="48" height="48" alt="@Khushal-93" /></a> &nbsp; [`@Khushal-93`](https://github.com/Khushal-93) |
+| <a href="https://github.com/omjoshi-2307"><img src="https://github.com/omjoshi-2307.png" width="48" height="48" alt="@omjoshi-2307" /></a> &nbsp; [`@omjoshi-2307`](https://github.com/omjoshi-2307) |
+| <a href="https://github.com/Tushar15769"><img src="https://github.com/Tushar15769.png" width="48" height="48" alt="@Tushar15769" /></a> &nbsp; [`@Tushar15769`](https://github.com/Tushar15769) |
+| <a href="https://github.com/pushkarshinde007"><img src="https://github.com/pushkarshinde007.png" width="48" height="48" alt="@pushkarshinde007" /></a> &nbsp; [`@pushkarshinde007`](https://github.com/pushkarshinde007) |
 <!-- CONTRIBUTORS:END -->
 
 ## Project authors & original contributors
