@@ -57,6 +57,11 @@ exports.register = async (req, res) => {
       return res.status(400).json({ success: false, message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters and no more than 72 UTF-8 bytes.` });
     }
 
+    // Email/password registration must remain disabled until an email-verification
+    // delivery and token-consumption flow is configured. Never issue a session for
+    // an account whose emailVerified flag is false.
+    return res.status(503).json({ success: false, code: "EMAIL_VERIFICATION_UNAVAILABLE", message: "Email registration is temporarily unavailable. Use verified Google sign-in until email verification is configured." });
+
     const existing = await User.findOne({ email }).select("_id");
     if (existing) {
       return res.status(409).json({ success: false, message: "Unable to create an account with those details." });
@@ -171,7 +176,7 @@ exports.login = async (req, res) => {
     }
 
     const user = await User.findOne({ email }).select("+password");
-    if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
+    if (!user || !user.password || !(await bcrypt.compare(password, user.password)) || user.emailVerified !== true) {
       return res.status(401).json({ success: false, message: "Invalid email or password." });
     }
 
