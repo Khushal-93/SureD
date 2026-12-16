@@ -1,6 +1,99 @@
 const User = require("../models/User");
 const Escrow = require("../models/Escrow");
 const TransactionHistory = require("../models/TransactionHistory");
+const {
+  getVerifiedWalletAddress,
+  hasTrustedEmailVerification,
+  buildClearedWalletVerificationFields,
+} = require("../utils/verification");
+
+const PENDING_ESCROW_STATUSES = ["CREATED", "FUNDED", "PENDING_CONFIRMATION"];
+
+function buildProfileStatsPipeline(walletRegex) {
+  const isReleased = { $eq: ["$status", "RELEASED"] };
+  const hasCompletionDates = {
+    $and: [
+      isReleased,
+      { $eq: [{ $type: "$releasedAt" }, "date"] },
+      { $eq: [{ $type: "$createdAt" }, "date"] },
+    ],
+  };
+  const numericDepositAmount = {
+    $convert: { input: "$depositAmount", to: "double", onError: 0, onNull: 0 },
+  };
+
+  return [
+    { $match: { $or: [{ studentWallet: walletRegex }, { landlordWallet: walletRegex }] } },
+    {
+      $group: {
+        _id: null,
+        escrowsCreated: { $sum: 1 },
+        escrowsCompleted: { $sum: { $cond: [isReleased, 1, 0] } },
+        escrowsPending: {
+          $sum: { $cond: [{ $in: ["$status", PENDING_ESCROW_STATUSES] }, 1, 0] },
+        },
+        totalDepositValue: { $sum: numericDepositAmount },
+        totalReleased: { $sum: { $cond: [isReleased, numericDepositAmount, 0] } },
+        totalCompletionMs: {
+          $sum: {
+            $cond: [
+              hasCompletionDates,
+              { $max: [0, { $subtract: ["$releasedAt", "$createdAt"] }] },
+              0,
+            ],
+          },
+        },
+        completedWithDatesCount: { $sum: { $cond: [hasCompletionDates, 1, 0] } },
+        lastEscrowDate: { $max: "$createdAt" },
+      },
+    },
+  ];
+}
+
+function formatProfileStats(aggRow, lastHistoryDate, fallbackDate) {
+  const escrowsCreated = aggRow?.escrowsCreated || 0;
+  const escrowsCompleted = aggRow?.escrowsCompleted || 0;
+  const escrowsPending = aggRow?.escrowsPending || 0;
+  const totalDepositValue = aggRow?.totalDepositValue || 0;
+  const totalReleased = aggRow?.totalReleased || 0;
+  const completedWithDatesCount = aggRow?.completedWithDatesCount || 0;
+  const totalCompletionMs = aggRow?.totalCompletionMs || 0;
+
+  const successRate = escrowsCreated > 0 ? Math.round((escrowsCompleted / escrowsCreated) * 100) : 0;
+  const averageCompletionTime =
+    completedWithDatesCount > 0
+      ? `${Math.round(totalCompletionMs / 3600000 / completedWithDatesCount)}h`
+      : "N/A";
+
+  return {
+    escrowsCreated,
+    escrowsCompleted,
+    escrowsPending,
+    totalDepositValue,
+    totalReleased,
+    successRate,
+    averageCompletionTime,
+    lastTransactionDate: lastHistoryDate || aggRow?.lastEscrowDate || fallbackDate,
+  };
+}
+
+function serializeUserWithVerificationState(user) {
+  const userObj = user.toObject();
+  const verifiedWallet = getVerifiedWalletAddress(user);
+  const emailVerified = hasTrustedEmailVerification(user);
+  delete userObj.walletVerifiedAddress;
+
+  return {
+    ...userObj,
+    id: user._id.toString(),
+    emailVerified,
+    emailVerifiedAt: emailVerified ? user.emailVerifiedAt : null,
+    emailVerificationMethod: emailVerified ? user.emailVerificationMethod : null,
+    walletVerified: Boolean(verifiedWallet),
+    walletVerifiedAt: verifiedWallet ? user.walletVerifiedAt : null,
+    walletVerificationMethod: verifiedWallet ? user.walletVerificationMethod : null,
+  };
+}
 
 const buildActivity = (history) => {
   if (!history || history.length === 0) return [];
@@ -35,44 +128,22 @@ exports.getProfile = async (req, res) => {
     const user = await User.findById(req.user.id).select("-password -resetPasswordOtp -resetPasswordExpires");
     if (!user) return res.status(404).json({ success: false, message: "User not found" });
 
-    // Unverified wallet addresses are not identity claims and must not be used
-    // to grant access to escrow or transaction records.
-    const wallet = user.walletVerified ? user.walletAddress : "";
+    // Unverified or legacy boolean-only wallet claims are not identity proof
+    // and must not be used to grant access to escrow or transaction records.
+    const wallet = getVerifiedWalletAddress(user) || "";
     const walletRegex = wallet ? new RegExp("^" + wallet.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i") : null;
-    const escrows = walletRegex
-      ? await Escrow.find({ $or: [{ studentWallet: walletRegex }, { landlordWallet: walletRegex }] }).sort({ createdAt: -1 }).limit(100)
-      : [];
-    const history = walletRegex
-      ? await TransactionHistory.find({ actorWallet: walletRegex }).sort({ createdAt: -1 }).limit(8)
-      : [];
 
-    const completedEscrows = escrows.filter((e) => e.status === "RELEASED").length;
-    const pendingEscrows = escrows.filter((e) => ["CREATED", "FUNDED", "PENDING_CONFIRMATION"].includes(e.status)).length;
-    const totalDepositValue = escrows.reduce((sum, e) => sum + Number(e.depositAmount || 0), 0);
-    const totalReleased = escrows.filter((e) => e.status === "RELEASED").reduce((sum, e) => sum + Number(e.depositAmount || 0), 0);
-    const successRate = escrows.length ? Math.round((completedEscrows / escrows.length) * 100) : 0;
-
-    let averageCompletionTime = "N/A";
-    const completedWithDates = escrows.filter((e) => e.status === "RELEASED" && e.releasedAt && e.createdAt);
-    if (completedWithDates.length) {
-      const totalHours = completedWithDates.reduce((sum, e) =>
-        sum + Math.max(0, (new Date(e.releasedAt).getTime() - new Date(e.createdAt).getTime()) / 3600000), 0);
-      averageCompletionTime = `${Math.round(totalHours / completedWithDates.length)}h`;
-    }
+    const [aggResults, history] = walletRegex
+      ? await Promise.all([
+          Escrow.aggregate(buildProfileStatsPipeline(walletRegex)),
+          TransactionHistory.find({ actorWallet: walletRegex }).sort({ createdAt: -1 }).limit(8),
+        ])
+      : [[], []];
 
     return res.status(200).json({
       success: true,
-      user: { ...user.toObject(), id: user._id.toString() },
-      stats: {
-        escrowsCreated: escrows.length,
-        escrowsCompleted: completedEscrows,
-        escrowsPending: pendingEscrows,
-        totalDepositValue,
-        totalReleased,
-        successRate,
-        averageCompletionTime,
-        lastTransactionDate: history[0]?.createdAt || escrows[0]?.createdAt || user.createdAt,
-      },
+      user: serializeUserWithVerificationState(user),
+      stats: formatProfileStats(aggResults[0], history[0]?.createdAt, user.createdAt),
       activity: buildActivity(history),
     });
   } catch (error) {
@@ -117,7 +188,7 @@ exports.updateProfile = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Profile updated successfully",
-      user: { ...user.toObject(), id: user._id.toString() },
+      user: serializeUserWithVerificationState(user),
     });
   } catch (error) {
     console.error("Update profile failed:", error.name);
@@ -141,7 +212,7 @@ exports.updateWallet = async (req, res) => {
         return res.status(400).json({ success: false, message: "Invalid Stellar public address." });
       }
       updateData.walletAddress = walletAddress;
-      updateData.walletVerified = false;
+      Object.assign(updateData, buildClearedWalletVerificationFields());
       updateData.isWalletConnected = Boolean(walletAddress);
     }
     if (walletType !== undefined) {
@@ -157,7 +228,7 @@ exports.updateWallet = async (req, res) => {
       updateData.isWalletConnected = isWalletConnected;
       if (!isWalletConnected) {
         updateData.walletAddress = "";
-        updateData.walletVerified = false;
+        Object.assign(updateData, buildClearedWalletVerificationFields());
       }
     }
     if (!Object.keys(updateData).length) return res.status(400).json({ success: false, message: "No wallet fields provided." });
@@ -170,10 +241,13 @@ exports.updateWallet = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Wallet saved as unverified. Sign a wallet challenge before using it for escrow access.",
-      user: { ...user.toObject(), id: user._id.toString() },
+      user: serializeUserWithVerificationState(user),
     });
   } catch (error) {
     console.error("Update wallet failed:", error.name);
     return res.status(500).json({ success: false, message: "Wallet could not be updated." });
   }
 };
+
+exports.buildProfileStatsPipeline = buildProfileStatsPipeline;
+exports.formatProfileStats = formatProfileStats;

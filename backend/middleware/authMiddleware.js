@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { hasTrustedEmailVerification } = require("../utils/verification");
 
 const authMiddleware = async (req, res, next) => {
   const authHeader = req.get("Authorization") || "";
@@ -26,8 +27,8 @@ const authMiddleware = async (req, res, next) => {
 
     // Re-check the account on every authenticated request so deleted users or
     // changed roles cannot continue using stale JWT claims.
-    const user = await User.findById(decoded.id).select("_id role provider emailVerified");
-    if (!user || !["student", "landlord", "admin"].includes(user.role) || (user.provider === "email" && user.emailVerified !== true)) {
+    const user = await User.findById(decoded.id).select("_id role provider emailVerified emailVerifiedAt emailVerificationMethod");
+    if (!user || !["student", "landlord", "admin"].includes(user.role) || !hasTrustedEmailVerification(user)) {
       return res.status(401).json({ success: false, message: "Account is no longer available." });
     }
 

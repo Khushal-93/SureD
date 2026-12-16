@@ -1,6 +1,7 @@
 const Escrow = require("../models/Escrow");
 const User = require("../models/User");
 const { createHistoryRecord } = require("./historyController");
+const { getVerifiedWalletAddress } = require("../utils/verification");
 
 // ─── Ownership Helper ─────────────────────────────────────────────────────────
 // The JWT only carries { id, role } — it does NOT carry a wallet address.
@@ -8,8 +9,10 @@ const { createHistoryRecord } = require("./historyController");
 // on THIS specific escrow, we have to look up their saved walletAddress and
 // compare it to the escrow's studentWallet / landlordWallet.
 async function getRequesterWallet(userId) {
-  const user = await User.findById(userId).select("walletAddress walletVerified role");
-  return user && user.walletVerified === true ? user.walletAddress : null;
+  const user = await User.findById(userId).select(
+    "walletAddress walletVerified walletVerifiedAt walletVerificationMethod walletVerifiedAddress role"
+  );
+  return getVerifiedWalletAddress(user);
 }
 
 function walletsMatch(a, b) {

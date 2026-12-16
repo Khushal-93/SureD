@@ -17,7 +17,23 @@ const UserSchema = new mongoose.Schema(
     walletType: { type: String, default: "", maxlength: 40 },
     network: { type: String, default: "Testnet", maxlength: 40 },
     emailVerified: { type: Boolean, default: false },
+    // Server-controlled verification provenance. Legacy boolean-only flags
+    // without these fields are treated as unverified.
+    emailVerifiedAt: { type: Date, default: null },
+    emailVerificationMethod: {
+      type: String,
+      enum: ["google_id_token", "email_token", null],
+      default: null,
+    },
+    googleSub: { type: String, default: "", select: false },
     walletVerified: { type: Boolean, default: false },
+    walletVerifiedAt: { type: Date, default: null },
+    walletVerificationMethod: {
+      type: String,
+      enum: ["signature_challenge", null],
+      default: null,
+    },
+    walletVerifiedAddress: { type: String, default: "" },
     kycStatus: { type: String, default: "Pending" },
     twoFactorEnabled: { type: Boolean, default: false },
     lastLogin: { type: Date, default: Date.now },

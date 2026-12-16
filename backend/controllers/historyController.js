@@ -1,6 +1,7 @@
 const TransactionHistory = require("../models/TransactionHistory");
 const Escrow = require("../models/Escrow");
 const User = require("../models/User");
+const { getVerifiedWalletAddress } = require("../utils/verification");
 
 const ACTIONS = new Set([
   "ESCROW_CREATED", "DEPOSIT", "STUDENT_CONFIRM", "LANDLORD_CONFIRM",
@@ -8,11 +9,10 @@ const ACTIONS = new Set([
 ]);
 
 async function getVerifiedWallet(req) {
-  const user = await User.findById(req.user.id).select("walletAddress walletVerified");
-  if (!user || user.walletVerified !== true || !/^G[A-Z2-7]{55}$/.test(user.walletAddress || "")) {
-    return null;
-  }
-  return user.walletAddress;
+  const user = await User.findById(req.user.id).select(
+    "walletAddress walletVerified walletVerifiedAt walletVerificationMethod walletVerifiedAddress"
+  );
+  return getVerifiedWalletAddress(user);
 }
 
 function parsePagination(query) {

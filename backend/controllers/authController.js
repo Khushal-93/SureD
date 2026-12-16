@@ -2,6 +2,10 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
+const {
+  hasTrustedEmailVerification,
+  isValidVerificationDate,
+} = require("../utils/verification");
 
 const ALLOWED_ROLES = ["student", "landlord"];
 const PASSWORD_MIN_LENGTH = 12;
@@ -93,12 +97,40 @@ exports.googleLogin = async (req, res) => {
     }
 
     const email = normalizeEmail(payload.email);
-    let user = await User.findOne({ email });
+    if (!validEmail(email)) {
+      return res.status(401).json({ success: false, message: "A verified Google email address is required." });
+    }
+    const googleSub = typeof payload.sub === "string" ? payload.sub.trim() : "";
+    let user = await User.findOne({ email }).select("+googleSub");
 
     if (user) {
-      if (user.provider !== "google" && !user.emailVerified) {
+      // Never auto-link a non-Google account (including legacy email accounts
+      // with emailVerified=true but no trusted verification provenance).
+      if (user.provider !== "google") {
         return res.status(409).json({ success: false, message: "This email is already associated with another sign-in method." });
       }
+      if (user.googleSub && (!googleSub || user.googleSub !== googleSub)) {
+        return res.status(401).json({ success: false, message: "Google authentication failed." });
+      }
+
+      let updated = false;
+      if (!hasTrustedEmailVerification(user)) {
+        user.emailVerified = true;
+        user.emailVerifiedAt =
+          user.emailVerificationMethod === "google_id_token" && isValidVerificationDate(user.emailVerifiedAt)
+            ? user.emailVerifiedAt
+            : new Date();
+        user.emailVerificationMethod = "google_id_token";
+        updated = true;
+      }
+      if (!user.googleSub && googleSub) {
+        user.googleSub = googleSub;
+        updated = true;
+      }
+      if (updated) {
+        await user.save();
+      }
+
       return res.status(200).json({
         success: true,
         message: "Google login successful.",
@@ -125,6 +157,9 @@ exports.googleLogin = async (req, res) => {
       role: selectedRole,
       provider: "google",
       emailVerified: true,
+      emailVerifiedAt: new Date(),
+      emailVerificationMethod: "google_id_token",
+      googleSub,
       profilePicture: payload.picture || "",
     });
 
@@ -150,7 +185,13 @@ exports.login = async (req, res) => {
     }
 
     const user = await User.findOne({ email }).select("+password");
-    if (!user || !user.password || !(await bcrypt.compare(password, user.password)) || user.emailVerified !== true) {
+    if (
+      !user ||
+      user.provider !== "email" ||
+      !user.password ||
+      !(await bcrypt.compare(password, user.password)) ||
+      !hasTrustedEmailVerification(user)
+    ) {
       return res.status(401).json({ success: false, message: "Invalid email or password." });
     }
 
