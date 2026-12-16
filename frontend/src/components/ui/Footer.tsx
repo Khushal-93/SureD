@@ -89,7 +89,7 @@ const Footer: React.FC = () => {
             transform: 'translate(-50%, -50%)',
             width: 'min(480px, 90vw)',
             height: 220,
-            background: 'radial-gradient(ellipse 55% 45% at center, rgba(124,92,255,0.28) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse 55% 45% at center, rgba(232,115,74,0.10) 0%, transparent 70%)',
             filter: 'blur(28px)',
             animation: 'bloom 6s ease-in-out infinite',
             pointerEvents: 'none',
