@@ -15,7 +15,7 @@
 <br/><br/>
 
 *A decentralized escrow platform that locks rental security deposits inside Soroban smart contracts —*
-*tenants never lose money, landlords never take risks, and no intermediary ever touches the funds.*
+*designed to make rental security-deposit custody, confirmation, and settlement more transparent.*
 
 > [!WARNING]
 > **Current repository status (16 December 2026):** the security-hardening baseline is merged into `main`, but the application is not production-ready. Email/password registration and password recovery return HTTP 503 until secure email flows exist. Wallet addresses are not cryptographically verified. Escrow mutation API routes return HTTP 503 (`CHAIN_VERIFICATION_REQUIRED`), and frontend live escrow signing is disabled. Read [SECURITY.md](SECURITY.md) before deployment or live escrow testing.
@@ -132,16 +132,15 @@ The deposit never touches the landlord's pocket. It lives inside a **Soroban sma
 
 | | | |
 |:---:|:---:|:---:|
-| **Secure Escrow**<br/><sub>Funds held by the contract itself — no human custody, ever</sub> | **Soroban Smart Contracts**<br/><sub>Rust-powered, tested state machine on Stellar</sub> | **Fully Decentralized**<br/><sub>Fund custody lives on-chain, verifiable by anyone</sub> |
-| **Multi-Party Confirmation**<br/><sub>Both tenant and landlord must confirm move-in</sub> | **Instant Release**<br/><sub>Deposit settled in ~5 seconds once approved</sub> | **Immutable Records**<br/><sub>Every action is a permanent Stellar transaction</sub> |
-| **Fraud Prevention**<br/><sub>No party can move funds unilaterally</sub> | **Freighter Wallet Integration**<br/><sub>One-click connect, sign, and verify</sub> | **Fast Transactions**<br/><sub>Stellar finality in seconds, not minutes</sub> |
-| **Near-Zero Fees**<br/><sub>Fractions of a cent per operation</sub> | **Transparent Workflow**<br/><sub>Live status tracking from Created to Released</sub> | **Scalable Architecture**<br/><sub>Off-chain index (MongoDB) + on-chain truth</sub> |
-| **Dispute Resolution** <sub>(roadmap)</sub><br/><sub>Structured refund and arbitration flows</sub> | **Rental Lifecycle Management**<br/><sub>Dashboards for every stage of the tenancy</sub> | **Transaction History**<br/><sub>Full audit trail for both roles</sub> |
+| **Soroban V1 Contract**<br/><sub>Rust contract source with escrow state transitions</sub> | **Two-Party Confirmation**<br/><sub>Student and landlord confirmation logic in the contract</sub> | **Token Transfer Logic**<br/><sub>Contract functions for deposit, release, and refund</sub> |
+| **Google Sign-In**<br/><sub>Server-side ID-token verification</sub> | **Role-Aware Accounts**<br/><sub>Student and landlord application roles</sub> | **Security-Hardened API**<br/><sub>JWT validation, request limits, CORS allowlist, and headers</sub> |
+| **Participant-Scoped Reads**<br/><sub>Escrow and history access checks in the API</sub> | **Frontend Dashboards**<br/><sub>Student and landlord application views</sub> | **CI Quality Gates**<br/><sub>Backend tests plus frontend lint/build workflows</sub> |
+| **Shared Rental V2** <sub>(proposed)</sub><br/><sub>Multiple co-tenants and individual contributions</sub> | **Replacement-First Exit** <sub>(proposed)</sub><br/><sub>Flexible tenant exit and settlement planning</sub> | **Dispute Resolution** <sub>(planned)</sub><br/><sub>Evidence, arbitration, and timeout design</sub> |
 
 </div>
 
 > [!TIP]
-> **The golden rule of SureDeposit:** the platform *never* holds user funds. The backend is only an index — the **smart contract is the single source of financial truth**.
+> **Intended custody model:** when the escrow workflow is safely enabled, the Soroban contract is intended to hold and move the configured asset according to its state machine. At present, application escrow writes and frontend live signing are deliberately disabled pending server-side transaction verification.
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png" width="100%" alt=""/>
 
