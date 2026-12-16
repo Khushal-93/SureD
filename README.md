@@ -105,6 +105,19 @@ The backend is intended to independently verify Soroban transactions and resulti
 
 ## 🛠️ Technology
 
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=react,ts,vite,tailwind,nodejs,express,mongodb,rust,git,github&perline=5" alt="React, TypeScript, Vite, Tailwind CSS, Node.js, Express, MongoDB, Rust, Git and GitHub" />
+
+<p>
+  <img src="https://img.shields.io/badge/Stellar-7D00FF?style=for-the-badge&logo=stellar&logoColor=white" alt="Stellar"/>
+  <img src="https://img.shields.io/badge/Soroban-111827?style=for-the-badge&logo=stellar&logoColor=white" alt="Soroban"/>
+  <img src="https://img.shields.io/badge/Freighter_Wallet-5B4BDB?style=for-the-badge&logo=bitcoin&logoColor=white" alt="Freighter wallet"/>
+  <img src="https://img.shields.io/badge/Google_Identity-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Google Identity"/>
+</p>
+
+</div>
+
 | Layer | Stack |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS |
@@ -278,12 +291,38 @@ Released under the [MIT License](LICENSE).
 
 The contributors below are identified from the commit history of the original [Khushal-93/SureD](https://github.com/Khushal-93/SureD) repository. Roles summarize the work visible in their commits.
 
-| Author | Role | Contributions |
-|---|---|---|
-| [Khushal Choudhary](https://github.com/Khushal-93) | Project Creator & Lead Developer | Core product, Soroban smart contracts, full-stack development, deployment |
-| [Om Joshi](https://github.com/omjoshi-2307) | Full-Stack Contributor | Frontend UI, legal pages, documentation, escrow, authentication and history stabilization |
-| [Tushar15769](https://github.com/Tushar15769) | Backend & Integration Contributor | Backend foundation, authentication, wallet integration, escrow workflow, transaction history |
-| [pushkarshinde007](https://github.com/pushkarshinde007) | Developer Experience Contributor | Project scripts, unified development workflow, favicon |
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://github.com/Khushal-93"><img src="https://github.com/Khushal-93.png" width="100" height="100" alt="Khushal Choudhary GitHub avatar"/></a><br/>
+      <b><a href="https://github.com/Khushal-93">Khushal Choudhary</a></b><br/>
+      <sub>Project Creator &amp; Lead Developer</sub><br/><br/>
+      <sub>Core product · Soroban contracts · Full-stack development · Deployment</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://github.com/omjoshi-2307"><img src="https://github.com/omjoshi-2307.png" width="100" height="100" alt="Om Joshi GitHub avatar"/></a><br/>
+      <b><a href="https://github.com/omjoshi-2307">Om Joshi</a></b><br/>
+      <sub>Full-Stack Contributor</sub><br/><br/>
+      <sub>Frontend UI · Legal pages · Documentation · Escrow, auth &amp; history stabilization</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://github.com/Tushar15769"><img src="https://github.com/Tushar15769.png" width="100" height="100" alt="Tushar15769 GitHub avatar"/></a><br/>
+      <b><a href="https://github.com/Tushar15769">Tushar15769</a></b><br/>
+      <sub>Backend &amp; Integration Contributor</sub><br/><br/>
+      <sub>Backend foundation · Authentication · Wallet integration · Escrow workflow · History</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://github.com/pushkarshinde007"><img src="https://github.com/pushkarshinde007.png" width="100" height="100" alt="pushkarshinde007 GitHub avatar"/></a><br/>
+      <b><a href="https://github.com/pushkarshinde007">pushkarshinde007</a></b><br/>
+      <sub>Developer Experience Contributor</sub><br/><br/>
+      <sub>Project scripts · Unified development workflow · Favicon</sub>
+    </td>
+  </tr>
+</table>
+
+</div>
 
 ## ⭐ Star History
 
@@ -291,15 +330,19 @@ The contributors below are identified from the commit history of the original [K
 
 ## 🙏 Acknowledgements
 
-Standing on the shoulders of giants.
+<div align="center">
 
-- **[Stellar Development Foundation](https://stellar.org/)** — for the Stellar network and ecosystem.
-- **[Soroban](https://soroban.stellar.org/)** — for bringing smart contracts to Stellar.
-- **[Freighter](https://www.freighter.app/)** — for non-custodial Stellar wallet tooling.
-- **[The Rust Community](https://www.rust-lang.org/community)** — for the language and ecosystem used for contract development.
-- **[React, Vite and Tailwind CSS](https://react.dev/)** — for the frontend development ecosystem.
-- **The open-source community** — for the libraries, documentation and examples that support this project.
-- **Hackathon organizers and mentors** — for the opportunities and guidance that helped shape the project.
+<a href="https://stellar.org/"><img src="https://img.shields.io/badge/Stellar-7D00FF?style=for-the-badge&logo=stellar&logoColor=white" alt="Stellar"/></a>
+<a href="https://soroban.stellar.org/"><img src="https://img.shields.io/badge/Soroban-111827?style=for-the-badge&logo=stellar&logoColor=white" alt="Soroban"/></a>
+<a href="https://www.freighter.app/"><img src="https://img.shields.io/badge/Freighter-5B4BDB?style=for-the-badge&logo=bitcoin&logoColor=white" alt="Freighter"/></a>
+<a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"/></a>
+<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React"/></a>
+<a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/></a>
+<a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS"/></a>
+
+</div>
+
+Thanks to the Stellar Development Foundation, the Soroban ecosystem, Freighter, the Rust and frontend communities, open-source maintainers, and the hackathon organizers and mentors who helped shape the project.
 
 ---
 
