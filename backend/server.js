@@ -16,7 +16,10 @@ app.disable("x-powered-by");
 // values would otherwise undermine IP-based rate limiting.
 if (process.env.TRUST_PROXY_HOPS) {
   const hops = Number(process.env.TRUST_PROXY_HOPS);
-  if (Number.isInteger(hops) && hops > 0) app.set("trust proxy", hops);
+  if (!Number.isSafeInteger(hops) || hops < 1) {
+    throw new Error("TRUST_PROXY_HOPS must be a positive integer when configured.");
+  }
+  app.set("trust proxy", hops);
 }
 
 app.use(helmet({
