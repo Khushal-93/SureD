@@ -28,7 +28,7 @@ contracts/suredeposit/
 | `initialize(student, landlord, amount)` | Creates a unique escrow record in `Created` state. | Student authorization required; amount must be positive; participants must differ. |
 | `get_escrow(escrow_id)` | Returns the stored escrow record when present. | Public read. |
 | `deposit(escrow_id, caller)` | Transfers the configured token from the student to the contract and changes state to `Funded`. | Student must be the recorded participant and authorize the call; only from `Created`. |
-| `confirm(escrow_id, caller)` | Records the student or landlord confirmation. | Either recorded participant must authorize; each may confirm once; both confirmations move state to `PendingConfirmation`. |
+| `confirm(escrow_id, caller)` | Records the student or landlord confirmation and emits an indexed `EscrowConfirmed` event keyed by escrow ID and confirmer. | Either recorded participant must authorize; each may confirm once; both confirmations move state to `PendingConfirmation`. |
 | `release(escrow_id, caller)` | Transfers the escrow amount from the contract to the landlord. | Landlord authorization required; only from `PendingConfirmation`. |
 | `refund(escrow_id, caller)` | Transfers the escrow amount from the contract back to the student. | Landlord authorization required; only from `Funded` or `PendingConfirmation`. |
 

@@ -19,7 +19,9 @@ pub struct EscrowFunded {
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct EscrowConfirmed {
+    #[topic]
     pub escrow_id: u64,
+    #[topic]
     pub confirmer: Address,
     pub student_confirmed: bool,
     pub landlord_confirmed: bool,
