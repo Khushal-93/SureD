@@ -71,14 +71,14 @@ const WelcomePage: React.FC<WelcomePageProps> = ({ onEnterLanding }) => {
           opacity: 0,
         }}
       >
-        {/* Outer orange bloom */}
+        {/* Outer violet bloom */}
         <div
           style={{
             position: 'absolute',
             inset: '-30%',
             borderRadius: '50%',
             background:
-              'radial-gradient(circle, rgba(232,115,74,0.12) 0%, rgba(232,115,74,0.06) 45%, transparent 70%)',
+              'radial-gradient(circle, rgba(124,92,255,0.35) 0%, rgba(124,92,255,0.12) 45%, transparent 70%)',
             filter: 'blur(24px)',
             animation: 'bloom 6s ease-in-out infinite',
           }}
@@ -94,8 +94,8 @@ const WelcomePage: React.FC<WelcomePageProps> = ({ onEnterLanding }) => {
             transform: 'translateY(-50%)',
             borderRadius: 999,
             background:
-              'linear-gradient(90deg, transparent 0%, rgba(240,149,107,0.28) 18%, #FFFFFF 50%, rgba(240,149,107,0.28) 82%, transparent 100%)',
-            boxShadow: '0 0 40px 8px rgba(232,115,74,0.16)',
+              'linear-gradient(90deg, transparent 0%, rgba(167,139,250,0.9) 18%, #FFFFFF 50%, rgba(167,139,250,0.9) 82%, transparent 100%)',
+            boxShadow: '0 0 40px 8px rgba(124,92,255,0.55)',
             filter: 'blur(0.5px)',
           }}
         />
@@ -107,7 +107,7 @@ const WelcomePage: React.FC<WelcomePageProps> = ({ onEnterLanding }) => {
             borderRadius: '50%',
             padding: 1.5,
             background:
-              'conic-gradient(from 0deg, transparent 0%, rgba(255,240,234,0.28) 12%, transparent 30%, transparent 60%, rgba(232,115,74,0.14) 75%, transparent 90%)',
+              'conic-gradient(from 0deg, transparent 0%, rgba(224,215,255,0.9) 12%, transparent 30%, transparent 60%, rgba(124,92,255,0.5) 75%, transparent 90%)',
             WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
             WebkitMaskComposite: 'xor',
             maskComposite: 'exclude',
@@ -122,7 +122,7 @@ const WelcomePage: React.FC<WelcomePageProps> = ({ onEnterLanding }) => {
             left: '50%',
             top: '50%',
             transform: 'translate(-50%, -54%)',
-            filter: 'drop-shadow(0 0 22px rgba(232,115,74,0.20))',
+            filter: 'drop-shadow(0 0 22px rgba(168,85,247,0.65))',
           }}
         />
       </div>
