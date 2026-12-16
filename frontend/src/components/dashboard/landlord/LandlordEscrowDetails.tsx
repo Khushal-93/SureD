@@ -17,7 +17,6 @@ import {
 
 import { releaseEscrow, confirmEscrow, refundEscrow } from "@/services/sorobanService";
 import { FiatValue } from '@/components/ui/FiatValue';
-import { StellarExplorerLink } from '@/components/ui/StellarExplorerLink';
 import { InspectionPhotoVault } from '@/components/ui/InspectionPhotoVault';
 
 /* ─── Design tokens ─────────────────────────────────────────────── */

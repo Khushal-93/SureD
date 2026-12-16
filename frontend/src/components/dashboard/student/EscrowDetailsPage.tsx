@@ -10,10 +10,9 @@ import {
 } from 'lucide-react';
 import {
   getEscrowDb,
-  fundEscrowDb,
   confirmEscrowDb,
 } from '@/services/escrowService';
-import { depositEscrow, confirmEscrow } from '@/services/sorobanService';
+import { confirmEscrow } from '@/services/sorobanService';
 import { FiatValue } from '@/components/ui/FiatValue';
 import { StellarExplorerLink } from '@/components/ui/StellarExplorerLink';
 import { InspectionPhotoVault } from '@/components/ui/InspectionPhotoVault';
@@ -116,7 +115,7 @@ const EscrowDetailsPage: React.FC = () => {
   const [escrow, setEscrow] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
-  const [depositing, setDepositing] = useState(false);
+  const depositing = false;
 
   useEffect(() => {
     setTimeout(() => setMounted(true), 60);

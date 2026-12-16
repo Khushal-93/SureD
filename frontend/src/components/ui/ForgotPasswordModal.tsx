@@ -165,7 +165,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             fontSize: '0.8rem', color: '#F87171',
             display: 'flex', alignItems: 'center', gap: 8
           }}>
-            <AlertCircle size={15} flexShrink={0} />
+            <AlertCircle size={15} style={{ flexShrink: 0 }} />
             <span>{error}</span>
           </div>
         )}
@@ -178,7 +178,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             fontSize: '0.8rem', color: '#34D399',
             display: 'flex', alignItems: 'center', gap: 8
           }}>
-            <CheckCircle2 size={15} flexShrink={0} />
+            <CheckCircle2 size={15} style={{ flexShrink: 0 }} />
             <span>{demoOtpNotice}</span>
           </div>
         )}
