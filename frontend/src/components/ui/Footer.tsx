@@ -89,7 +89,7 @@ const Footer: React.FC = () => {
             transform: 'translate(-50%, -50%)',
             width: 'min(480px, 90vw)',
             height: 220,
-            background: 'radial-gradient(ellipse 55% 45% at center, rgba(232,115,74,0.10) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse 55% 45% at center, rgba(124,92,255,0.28) 0%, transparent 70%)',
             filter: 'blur(28px)',
             animation: 'bloom 6s ease-in-out infinite',
             pointerEvents: 'none',
@@ -105,7 +105,7 @@ const Footer: React.FC = () => {
             width: 'min(300px, 70vw)',
             height: 2,
             borderRadius: 999,
-            background: 'linear-gradient(90deg, transparent, rgba(255,240,234,0.30), transparent)',
+            background: 'linear-gradient(90deg, transparent, rgba(224,215,255,0.7), transparent)',
             filter: 'blur(1px)',
             pointerEvents: 'none',
           }}
@@ -145,7 +145,7 @@ const Footer: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <LogoMark
                 size={30}
-                style={{ filter: 'drop-shadow(0 0 10px rgba(232,115,74,0.16))', flexShrink: 0 }}
+                style={{ filter: 'drop-shadow(0 0 10px rgba(168,85,247,0.45))', flexShrink: 0 }}
               />
               <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: '1.05rem', color: '#fff' }}>
                 DepositSafe
@@ -175,7 +175,7 @@ const Footer: React.FC = () => {
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = '#fff';
-                    e.currentTarget.style.borderColor = 'rgba(240,149,107,0.18)';
+                    e.currentTarget.style.borderColor = 'rgba(167,139,250,0.5)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.color = 'rgba(255,255,255,0.55)';
