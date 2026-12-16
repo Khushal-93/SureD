@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, Wallet, Globe, ExternalLink, Key, Loader2, AlertCircle } from 'lucide-react';
+import { X, Wallet, Loader2, AlertCircle } from 'lucide-react';
 import { getSupportedWallets, connectWallet, WalletInfo, WalletProvider } from '@/services/walletService';
 
 interface WalletSelectorModalProps {
@@ -115,7 +115,7 @@ export const WalletSelectorModal: React.FC<WalletSelectorModalProps> = ({ isOpen
             fontSize: '0.8rem', color: '#F87171',
             display: 'flex', alignItems: 'center', gap: 8
           }}>
-            <AlertCircle size={15} flexShrink={0} />
+            <AlertCircle size={15} style={{ flexShrink: 0 }} />
             <span>{error}</span>
           </div>
         )}

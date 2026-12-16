@@ -159,7 +159,7 @@ export async function createEscrow(
   try {
     preparedTx = await server.prepareTransaction(rawTx);
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const msg = String((err as { message?: unknown }).message ?? err);
     throw new Error(`Transaction simulation failed: ${msg}`);
   }
 
@@ -315,7 +315,7 @@ const rawTx = new TransactionBuilder(account, {
 try {
   preparedTx = await server.prepareTransaction(rawTx);
 } catch (err: unknown) {
-  const msg = err instanceof Error ? err.message : String(err);
+  const msg = String((err as { message?: unknown }).message ?? err);
   throw new Error(`Transaction simulation failed: ${msg}`);
 }
 const signResult = await signTransaction(preparedTx.toXDR(), {
@@ -422,7 +422,7 @@ export async function depositEscrow(
   try {
     preparedTx = await server.prepareTransaction(rawTx);
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const msg = String((err as { message?: unknown }).message ?? err);
     throw new Error(`Transaction simulation failed: ${msg}`);
   }
 
@@ -527,7 +527,7 @@ export async function confirmEscrow(
   try {
     preparedTx = await server.prepareTransaction(rawTx);
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const msg = String((err as { message?: unknown }).message ?? err);
     throw new Error(`Transaction simulation failed: ${msg}`);
   }
 
@@ -636,7 +636,7 @@ export async function refundEscrow(
   try {
     preparedTx = await server.prepareTransaction(rawTx);
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const msg = String((err as { message?: unknown }).message ?? err);
     throw new Error(`Transaction simulation failed: ${msg}`);
   }
 

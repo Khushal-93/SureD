@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Check, X, AlertCircle, ArrowRight, Clock, CreditCard, ArrowLeft, 
-  Building2, FileText, ShieldCheck, HelpCircle, RefreshCw, Download, 
-  LayoutDashboard, Coins, Lock, Unlock, Send, CheckCircle2, ChevronRight, Loader2, Shield, BadgeCheck, Globe, Network
+  Check, AlertCircle, ArrowRight, Clock, CreditCard, ArrowLeft, 
+  Building2, FileText, ShieldCheck, RefreshCw, 
+  LayoutDashboard, Coins, Lock, Unlock, Send, Loader2, Shield, BadgeCheck, Globe, Network
 } from 'lucide-react';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { STUDENT_NAV_ITEMS as NAV_ITEMS } from '@/components/dashboard/navItems';
@@ -220,13 +220,13 @@ export default function PaymentJourney() {
       opacity: 1, 
       y: 0, 
       scale: 1,
-      transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } 
+      transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] as const } 
     },
     exit: { 
       opacity: 0, 
       y: -15, 
       scale: 0.99,
-      transition: { duration: 0.25, ease: [0.16, 1, 0.3, 1] } 
+      transition: { duration: 0.25, ease: [0.16, 1, 0.3, 1] as const } 
     }
   };
 
