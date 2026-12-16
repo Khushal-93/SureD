@@ -692,7 +692,7 @@ export const ProfilePage: React.FC<Props> = ({ role }) => {
       };
       const response = await syncWallet(payload);
       setProfile(response.user as UserProfile);
-      showToast('Wallet connected successfully', 'success');
+      showToast('Wallet connected. Ownership verification is still pending.', 'warning');
       await loadProfile();
     } catch (err) {
       showToast(getErrorMessage(err), 'error');
